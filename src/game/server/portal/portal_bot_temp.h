@@ -13,9 +13,10 @@
 
 
 // If iTeam or iClass is -1, then a team or class is randomly chosen.
-CBasePlayer *BotPutInServer( bool bFrozen, int iTeam, int iClass );
+extern CBasePlayer *BotPutInServer( bool bFrozen, int iTeam, int iClass );
 
-void Bot_RunAll();
+extern void Bot_RunAll();
 
+extern void ResetBotNumber();
 
 #endif // PORTAL_BOT_TEMP_H

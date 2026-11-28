@@ -41,6 +41,11 @@ ConVar bot_jump( "bot_jump", "0", FCVAR_CHEAT, "Force all bots to repeatedly jum
 
 static int BotNumber = 1;
 
+void ResetBotNumber()
+{
+	BotNumber = 1;
+}
+
 typedef struct
 {
 	bool			backwards;

@@ -37,6 +37,7 @@
 	#include "datacache/imdlcache.h"	// For precaching box model
 	#include "weapon_portalgun.h"
 	#include "playerinfomanager.h"
+	#include "portal_bot_temp.h"
 
 	#include "achievementmgr.h"
 	extern CAchievementMgr g_AchievementMgrPortal;
@@ -1733,6 +1734,8 @@ float CPortalGameRules::GetAutoAimScale( CBasePlayer *pPlayer )
 
 void CPortalGameRules::LevelShutdown( void )
 {
+	ResetBotNumber();
+
 	BaseClass::LevelShutdown();
 	ResetThisLevelStats();
 
