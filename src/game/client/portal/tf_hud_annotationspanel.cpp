@@ -700,29 +700,7 @@ void CTFAnnotationsPanelCallout::PerformLayout( void )
 		iY = ( ScreenHeight() - m_pBackground->GetTall() ) / 2;
 	}
 	else
-	{
-		// On screen
-		// If our target isn't visible, we draw transparently
-		trace_t	tr;
-		UTIL_TraceLine( vecTarget, MainViewOrigin(), MASK_OPAQUE, NULL, COLLISION_GROUP_NONE, &tr );
-		
-		if ( tr.fraction < 1.0f )
-		{
-			// Not visible ie obstructed by some objects in the world.
-			// Do *not* show entities that are not the same team
-			// This isn't a problem in portalcoop
-			/*
-			if ( m_FollowEntity.Get() &&
-				 m_FollowEntity->GetTeamNumber() != TEAM_UNASSIGNED && m_FollowEntity->GetTeamNumber() != TEAM_INVALID &&
-				 m_FollowEntity->GetTeamNumber() != pLocalPortalPlayer->GetTeamNumber() && 
-				 pLocalPortalPlayer->GetTeamNumber() != TEAM_SPECTATOR )
-			{
-				SetAlpha( 0 );
-				m_pArrow->SetAlpha( 0 );
-			}
-			*/
-		}
-		
+	{		
 		iX = iX - m_pBackground->GetWide() / 2;
 		iY = iY - m_pBackground->GetTall() - m_pArrow->GetTall();
 	}
