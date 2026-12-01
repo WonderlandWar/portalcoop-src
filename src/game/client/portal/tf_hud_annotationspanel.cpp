@@ -432,10 +432,12 @@ CTFAnnotationsPanelCallout::~CTFAnnotationsPanelCallout()
 	if ( m_pArrowImages )
 	{
 		m_pArrowImages->deleteThis();
+		m_pArrowImages = NULL;
 	}
 	if (m_pAnnotationImage)
 	{
 		m_pAnnotationImage->DeletePanel();
+		m_pAnnotationImage = NULL;
 	}
 }
 
