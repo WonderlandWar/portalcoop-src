@@ -160,7 +160,7 @@ void C_PortalBlast::Init( bool bIsPortal2, PortalPlacedByType ePlacedBy, const V
 
 	C_BaseCombatWeapon *pWeapon = hEntity ? hEntity->MyCombatWeaponPointer() : NULL;
 
-	C_BasePlayer *pPlayer = ToBasePlayer( hEntity.Get() );
+	//C_BasePlayer *pPlayer = ToBasePlayer( hEntity.Get() );
 	
 	//Probably unnecessary
 	if ( pWeapon && pWeapon->GetOwner() == C_BasePlayer::GetLocalPlayer() )

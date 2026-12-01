@@ -205,7 +205,7 @@ ShadowType_t C_BaseCombatWeapon::ShadowCastType()
 	if (!IsBeingCarried())
 		return SHADOWS_RENDER_TO_TEXTURE;
 
-	if (IsCarriedByLocalPlayer() && !C_BasePlayer::ShouldDrawLocalPlayer())
+	if (IsCarriedByViewingPlayer() && !C_BasePlayer::ShouldDrawViewingPlayer())
 		return SHADOWS_NONE;
 
 	return SHADOWS_RENDER_TO_TEXTURE;
@@ -321,6 +321,17 @@ bool C_BaseCombatWeapon::IsCarriedByLocalPlayer( void )
 	return ( GetOwner() == C_BasePlayer::GetLocalPlayer() );
 }
 
+//-----------------------------------------------------------------------------
+// Purpose: Returns true if this client's carrying this weapon
+//-----------------------------------------------------------------------------
+bool C_BaseCombatWeapon::IsCarriedByViewingPlayer( void )
+{
+	if ( !GetOwner() )
+		return false;
+
+	return ( GetOwner() == C_BasePlayer::GetViewingPlayer() );
+}
+
 
 //-----------------------------------------------------------------------------
 // Purpose: Returns true if this client is carrying this weapon and is
@@ -328,9 +339,8 @@ bool C_BaseCombatWeapon::IsCarriedByLocalPlayer( void )
 //-----------------------------------------------------------------------------
 bool C_BaseCombatWeapon::ShouldDrawUsingViewModel( void )
 {
-	return IsCarriedByLocalPlayer() && !C_BasePlayer::ShouldDrawLocalPlayer();
+	return IsCarriedByViewingPlayer() && !C_BasePlayer::ShouldDrawViewingPlayer();
 }
-
 
 //-----------------------------------------------------------------------------
 // Purpose: Returns true if this weapon is the local client's currently wielded weapon
@@ -338,6 +348,19 @@ bool C_BaseCombatWeapon::ShouldDrawUsingViewModel( void )
 bool C_BaseCombatWeapon::IsActiveByLocalPlayer( void )
 {
 	if ( IsCarriedByLocalPlayer() )
+	{
+		return (m_iState == WEAPON_IS_ACTIVE);
+	}
+
+	return false;
+}
+
+//-----------------------------------------------------------------------------
+// Purpose: Returns true if this weapon is the local client's currently wielded weapon
+//-----------------------------------------------------------------------------
+bool C_BaseCombatWeapon::IsActiveByViewingPlayer( void )
+{
+	if ( IsCarriedByViewingPlayer() )
 	{
 		return (m_iState == WEAPON_IS_ACTIVE);
 	}
@@ -417,10 +440,10 @@ bool C_BaseCombatWeapon::ShouldDraw( void )
 
 	bool bIsActive = ( m_iState == WEAPON_IS_ACTIVE );
 
-	C_BasePlayer *pLocalPlayer = C_BasePlayer::GetLocalPlayer();
+	C_BasePlayer *pViewingPlayer = C_BasePlayer::GetViewingPlayer();
 
 	 // carried by local player?
-	if ( pOwner == pLocalPlayer )
+	if ( pOwner == pViewingPlayer )
 	{
 		// Only ever show the active weapon
 		if ( !bIsActive )
@@ -434,7 +457,7 @@ bool C_BaseCombatWeapon::ShouldDraw( void )
 		}
 
 		// 3rd person mode?
-		if ( !ShouldDrawLocalPlayerViewModel() )
+		if ( !ShouldDrawLocalPlayerViewModel() && pViewingPlayer->IsLocalPlayer() )
 			return true;
 
 		// don't draw active weapon if not in some kind of 3rd person mode, the viewmodel will do that
@@ -481,16 +504,16 @@ int C_BaseCombatWeapon::DrawModel( int flags )
 		return 0;
 
 	// check if local player chases owner of this weapon in first person
-	C_BasePlayer *localplayer = C_BasePlayer::GetLocalPlayer();
+	C_BasePlayer *viewingplayer = C_BasePlayer::GetViewingPlayer();
 
-	if ( localplayer && localplayer->IsObserver() && GetOwner() )
+	if ( viewingplayer && viewingplayer->IsObserver() && GetOwner() )
 	{
 		// don't draw weapon if chasing this guy as spectator
 		// we don't check that in ShouldDraw() since this may change
 		// without notification 
 		
-		if ( localplayer->GetObserverMode() == OBS_MODE_IN_EYE &&
-			 localplayer->GetObserverTarget() == GetOwner() ) 
+		if ( viewingplayer->GetObserverMode() == OBS_MODE_IN_EYE &&
+			 viewingplayer->GetObserverTarget() == GetOwner() ) 
 			return false;
 	}
 

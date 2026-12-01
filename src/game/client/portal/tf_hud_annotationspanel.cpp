@@ -527,7 +527,10 @@ void CTFAnnotationsPanelCallout::PerformLayout( void )
 		//SetVisible(false);
 		DeletePanel();
 		if (m_pAnnotationImage)
-		m_pAnnotationImage->DeletePanel();
+		{
+			m_pAnnotationImage->DeletePanel();
+			m_pAnnotationImage = NULL;
+		}
 		return;
 	}
 

@@ -14,6 +14,7 @@
 
 
 #include "ivrenderview.h"
+#include "view_shared.h"
 
 
 // These are set as it draws reflections, refractions, etc, so certain effects can avoid 
@@ -138,6 +139,8 @@ public:
 	virtual void		FreezeFrame( float flFreezeTime ) = 0;
 
 	virtual IReplayScreenshotSystem *GetReplayScreenshotSystem() = 0;
+
+	virtual StereoEye_t GetActiveStereoEye() const = 0;
 };
 
 extern IViewRender *view;

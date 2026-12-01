@@ -270,6 +270,12 @@ void C_BaseViewModel::ApplyBoneMatrixTransform( matrix3x4_t& transform )
 //-----------------------------------------------------------------------------
 bool C_BaseViewModel::ShouldDraw()
 {
+#ifdef PORTAL
+	if ( GetOwner() != C_BasePlayer::GetViewingPlayer() )
+	{
+		return false;
+	}
+#endif
 	if ( engine->IsHLTV() )
 	{
 		return ( HLTVCamera()->GetMode() == OBS_MODE_IN_EYE &&

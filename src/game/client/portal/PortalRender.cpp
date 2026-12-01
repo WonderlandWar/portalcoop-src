@@ -19,6 +19,7 @@
 #include "view_scene.h"
 #include "viewrender.h"
 #include "vprof.h"
+#include "remote_views.h"
 
 CLIENTEFFECT_REGISTER_BEGIN( PrecachePortalDrawingMaterials )
 CLIENTEFFECT_MATERIAL( "shadertest/wireframe" )
@@ -449,12 +450,10 @@ void CPortalRender::EnteredPortal( CPortalRenderable *pEnteredPortal )
 
 int GetMaxStencilDepth()
 {
-	int nRequiredPlayers = GetRequiredPlayers();
-
 	bool bExceedsPlayerCount = false;
 	if ( pcoop_require_all_players.GetBool() )
 	{
-		bExceedsPlayerCount = nRequiredPlayers > 2;
+		bExceedsPlayerCount = GetRequiredPlayers() > 2;
 	}
 	else
 	{
@@ -464,6 +463,11 @@ int GetMaxStencilDepth()
 	if ( bExceedsPlayerCount && r_portal_stencil_depth.GetInt() > MAX_RECURSIVE_VIEWS_IN_GREATER_THAN_2_PLAYER_SERVERS) // Limit to 2 in >2 player servers
 	{
 		return MAX_RECURSIVE_VIEWS_IN_GREATER_THAN_2_PLAYER_SERVERS;
+	}
+	else if ( IsRenderingInRemoteView() )
+	{
+		// In remote view, limit to 1 portal view
+		return 1;
 	}
 	else
 	{
@@ -652,6 +656,7 @@ bool CPortalRender::DrawPortalsUsingStencils( CViewRender *pViewRender )
 
 
 			//step 3, fill in stencil views (remember that in multiple depth situations that any subportals will run through this function again before this section completes, thereby screwing with stencil settings)
+			
 			{
 				bRebuildDrawListsWhenDone = true;
 
@@ -987,6 +992,11 @@ void CPortalRender::OverlayPortalRenderTargets( float w, float h )
 
 void CPortalRender::UpdateDepthDoublerTexture( const CViewSetup &viewSetup )
 {
+	if ( IsRenderingInRemoteView() )
+	{
+		return;
+	}
+
 	bool bShouldUpdate = false;
 
 	for( int i = m_ActivePortals.Count(); --i >= 0; )

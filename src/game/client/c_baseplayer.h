@@ -216,12 +216,15 @@ public:
 
 
 	bool						IsLocalPlayer( void ) const;
+	bool						IsViewingPlayer( void ) const;
 
 	// Global/static methods
 	virtual void				ThirdPersonSwitch( bool bThirdperson );
 	static bool					LocalPlayerInFirstPersonView();
 	static bool					ShouldDrawLocalPlayer();
+	static bool					ShouldDrawViewingPlayer();
 	static C_BasePlayer			*GetLocalPlayer( void );
+	static C_BasePlayer			*GetViewingPlayer( void );
 	int							GetUserID( void );
 	virtual bool				CanSetSoundMixer( void );
 	virtual int					GetVisionFilterFlags( bool bWeaponsCheck = false ) { return 0x00; }

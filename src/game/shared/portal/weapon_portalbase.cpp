@@ -131,12 +131,12 @@ void CWeaponPortalBase::WeaponSound( WeaponSound_t sound_type, float soundtime /
 
 CBasePlayer* CWeaponPortalBase::GetPlayerOwner() const
 {
-	return dynamic_cast< CBasePlayer* >( GetOwner() );
+	return ToBasePlayer( GetOwner() );
 }
 
 CPortal_Player* CWeaponPortalBase::GetPortalPlayerOwner() const
 {
-	return dynamic_cast< CPortal_Player* >( GetOwner() );
+	return ToPortalPlayer( GetOwner() );
 }
 
 #ifdef CLIENT_DLL
@@ -154,7 +154,7 @@ int CWeaponPortalBase::DrawModel( int flags )
 	if ( !m_bReadyToDraw )
 		return 0;
 
-	if ( GetOwner() && (GetOwner() == C_BasePlayer::GetLocalPlayer()) && !g_pPortalRender->IsRenderingPortal() && !C_BasePlayer::ShouldDrawLocalPlayer() )
+	if ( GetOwner() && (GetOwner() == C_BasePlayer::GetViewingPlayer()) && !g_pPortalRender->IsRenderingPortal() && !C_BasePlayer::ShouldDrawViewingPlayer() )
 		return 0;
 
 	//Sometimes the return value of ShouldDrawLocalPlayer() fluctuates too often to draw the correct model all the time, so this is a quick fix if it's changed too fast
@@ -178,10 +178,10 @@ int CWeaponPortalBase::DrawModel( int flags )
 
 bool CWeaponPortalBase::ShouldDraw( void )
 {
-	if ( !GetOwner() || GetOwner() != C_BasePlayer::GetLocalPlayer() )
+	if ( !GetOwner() || GetOwner() != C_BasePlayer::GetViewingPlayer() )
 		return true;
 
-	if ( !IsActiveByLocalPlayer() )
+	if ( !IsActiveByViewingPlayer() )
 		return false;
 
 	//if ( GetOwner() && GetOwner() == C_BasePlayer::GetLocalPlayer() && materials->GetRenderTarget() == 0 )

@@ -232,6 +232,8 @@ $Project "Client (Portal)"
 			$File	"portal\tf_hud_annotationspanel.h"
 			$File	"portal\portal_mapsetdialog.cpp"
 			$File	"portal\portal_mapsetdialog.h"
+			$File	"portal\remote_views.cpp"
+			$File	"portal\remote_views.h"
 			
 			$File	"econ\econ_controls.cpp"
 			$File	"econ\econ_controls.h"

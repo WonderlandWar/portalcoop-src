@@ -489,8 +489,10 @@ public:
 	
 	// Weapon state checking
 	virtual bool			IsCarriedByLocalPlayer( void );
+	virtual bool			IsCarriedByViewingPlayer( void );
 	virtual bool			ShouldDrawUsingViewModel( void );
 	virtual bool			IsActiveByLocalPlayer( void );
+	virtual bool			IsActiveByViewingPlayer( void );
 
 	bool					IsBeingCarried() const;
 

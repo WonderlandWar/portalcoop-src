@@ -53,6 +53,7 @@
 #include "client_virtualreality.h"
 #ifdef PORTAL
 #include "c_portal_player.h"
+#include "remote_views.h"
 #endif
 
 #ifdef TF_CLIENT_DLL
@@ -1898,6 +1899,24 @@ C_BasePlayer *C_BasePlayer::GetLocalPlayer( void )
 }
 
 //-----------------------------------------------------------------------------
+// Purpose: Gets a pointer to the viewing player
+// Output : C_BasePlayer
+//-----------------------------------------------------------------------------
+C_BasePlayer *C_BasePlayer::GetViewingPlayer( void )
+{
+#ifdef PORTAL
+	C_BasePlayer* pRemotePlayer = GetRemotePlayer();
+	if ( pRemotePlayer )
+	{
+		return pRemotePlayer;
+	}
+#endif
+	return C_BasePlayer::GetLocalPlayer();
+}
+
+
+
+//-----------------------------------------------------------------------------
 // Purpose: 
 // Input  : bThirdperson - 
 //-----------------------------------------------------------------------------
@@ -1977,6 +1996,19 @@ void C_BasePlayer::ThirdPersonSwitch( bool bThirdperson )
 	return !LocalPlayerInFirstPersonView() || vr_first_person_uses_world_model.GetBool();
 }
 
+//-----------------------------------------------------------------------------
+// Purpose: single place to decide whether the local player should draw
+//-----------------------------------------------------------------------------
+/*static*/ bool C_BasePlayer::ShouldDrawViewingPlayer()
+{
+	C_BasePlayer *pViewingPlayer = GetViewingPlayer();
+	if ( pViewingPlayer->IsLocalPlayer() )
+	{
+		return pViewingPlayer->ShouldDrawLocalPlayer();
+	}
+
+	return false; // Hax
+}
 
 
 //-----------------------------------------------------------------------------
@@ -1986,8 +2018,12 @@ void C_BasePlayer::ThirdPersonSwitch( bool bThirdperson )
 bool C_BasePlayer::InFirstPersonView()
 {
 	if ( IsLocalPlayer() )
-	{
+	{	
 		return LocalPlayerInFirstPersonView();
+	}
+	else if ( IsViewingPlayer() )
+	{
+		return true; // Hax
 	}
 	C_BasePlayer *pLocalPlayer = C_BasePlayer::GetLocalPlayer();
 	if ( pLocalPlayer == NULL )
@@ -2036,6 +2072,15 @@ bool C_BasePlayer::ShouldDrawThisPlayer()
 bool C_BasePlayer::IsLocalPlayer( void ) const
 {
 	return ( GetLocalPlayer() == this );
+}
+
+//-----------------------------------------------------------------------------
+// Purpose: 
+// Output : Returns true on success, false on failure.
+//-----------------------------------------------------------------------------
+bool C_BasePlayer::IsViewingPlayer( void ) const
+{
+	return ( GetViewingPlayer() == this );
 }
 
 int	C_BasePlayer::GetUserID( void )

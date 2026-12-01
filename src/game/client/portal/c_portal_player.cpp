@@ -30,6 +30,7 @@
 #include "c_weapon_portalgun.h"
 #include "clientstate.h"
 #include "dt_utlvector_recv.h"
+#include "remote_views.h"
 
 #include "gameui/BonusMapsDialog.h"
 
@@ -677,6 +678,8 @@ void C_Portal_Player::UpdateLookAt( void )
 
 	bool bFoundViewTarget = false;
 
+	bool bSearchForPlayers = true;
+
 	if ( bIsLocalPlayer )
 	{
 		if ( UTIL_IntersectEntityExtentsWithPortal( this ) != NULL )
@@ -711,11 +714,16 @@ void C_Portal_Player::UpdateLookAt( void )
 				if ( pPortal )
 				{
 					vCurLookTarget = pPortal->MatrixThisToLinked()*vCurLookTarget;
+					if ( pPortal->m_ptOrigin.DistTo( EyePosition() ) <= 200 ) // The portal is too close, look at ourselves and don't search for players
+					{
+						bSearchForPlayers = false;
+					}
 				}
 			}
 		}
 	}
-	else
+
+	if ( bSearchForPlayers )
 	{
 		for( int iClient = 1; iClient <= gpGlobals->maxClients; ++iClient )
 		{
@@ -1139,7 +1147,7 @@ void C_Portal_Player::DoAnimationEvent( PlayerAnimEvent_t event, int nData )
 
 bool C_Portal_Player::ShouldDrawThroughPortals( void )
 {
-	if( IsLocalPlayer() )
+	if( IsViewingPlayer() )
 	{
 		if ( !C_BasePlayer::ShouldDrawThisPlayer() )
 		{
@@ -2078,7 +2086,7 @@ bool C_Portal_Player::ShouldDraw( void )
 	//	if( GetTeamNumber() == TEAM_SPECTATOR )
 	//		return false;
 
-	if( IsLocalPlayer() && IsRagdoll() )
+	if( IsViewingPlayer() && IsRagdoll() )
 		return true;
 
 	if ( IsRagdoll() )

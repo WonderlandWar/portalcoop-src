@@ -345,6 +345,8 @@ protected:
 	CViewSetup		m_ViewLeft;     // left (unused for mono)
 	CViewSetup		m_ViewRight;    // right (unused for mono)
 
+	StereoEye_t		m_ActiveStereoEye;
+
 	// Pitch drifting data
 	CPitchDrift		m_PitchDrift;
 
@@ -423,6 +425,8 @@ public:
 	{
 		m_UnderWaterOverlayMaterial.Init( pMaterial );
 	}
+	
+	virtual StereoEye_t GetActiveStereoEye( void ) const;
 private:
 	int				m_BuildWorldListsNumber;
 
