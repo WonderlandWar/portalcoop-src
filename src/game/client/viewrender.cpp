@@ -61,6 +61,7 @@
 //#include "C_Portal_Player.h"
 #include "portal_render_targets.h"
 #include "PortalRender.h"
+#include "remote_views.h"
 #endif
 #if defined( HL2_CLIENT_DLL ) || defined( CSTRIKE_DLL ) || defined( TF_CLIENT_DLL )
 #define USE_MONITORS
@@ -2161,6 +2162,10 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 
 		DrawUnderwaterOverlay();
 
+#ifdef PORTAL
+		AddRemoteViewScenesToView( this, viewRender );
+#endif
+
 		PixelVisibility_EndScene();
 
 		// Draw fade over entire screen if needed
@@ -2405,7 +2410,9 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 			render->VGui_Paint( PAINT_UIPANELS | PAINT_CURSOR );
 
 		AllowCurrentViewAccess( false );
-
+#ifdef PORTAL
+		DrawRemoteViewBackground();
+#endif
 		VGui_PostRender();
 
 		g_pClientMode->PostRenderVGui();
