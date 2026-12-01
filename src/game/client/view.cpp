@@ -57,7 +57,6 @@
 
 #ifdef PORTAL
 #include "c_prop_portal.h" //portal surface rendering functions
-#include "remote_views.h" // For portalcoop's remote views
 #endif
 
 	
@@ -192,10 +191,6 @@ const CViewSetup &CViewRender::GetView(StereoEye_t eEye) const
     return (const_cast<CViewRender*>(this))->GetView ( eEye );
 }
 
-StereoEye_t CViewRender::GetActiveStereoEye( void ) const
-{
-	return m_ActiveStereoEye;
-}
 
 //-----------------------------------------------------------------------------
 // Accessors to return the main view (where the player's looking)
@@ -325,7 +320,6 @@ void CViewRender::Init( void )
 	m_flLastFOV = default_fov.GetFloat();
 #endif
 
-	m_ActiveStereoEye = STEREO_EYE_MONO;
 }
 
 //-----------------------------------------------------------------------------
@@ -486,28 +480,17 @@ void CViewRender::DriftPitch (void)
 StereoEye_t		CViewRender::GetFirstEye() const
 {
 	if( UseVR() )
-	{
 		return STEREO_EYE_LEFT;
-	}
 	else
-	{
 		return STEREO_EYE_MONO;
-	}
 }
 
 StereoEye_t		CViewRender::GetLastEye() const
 {
 	if( UseVR() )
-	{
 		return STEREO_EYE_RIGHT;
-	}
 	else
-	{
-#ifdef PORTAL
-		return (StereoEye_t)GetNumRemoteViews();
-#endif
 		return STEREO_EYE_MONO;
-	}
 }
 
 
@@ -1081,60 +1064,25 @@ void CViewRender::Render( vrect_t *rect )
 	
 	C_BasePlayer *pPlayer = C_BasePlayer::GetLocalPlayer();
 
+
+    // Set for console commands, etc.
+    render->SetMainView ( m_View.origin, m_View.angles );
+
     for( StereoEye_t eEye = GetFirstEye(); eEye <= GetLastEye(); eEye = (StereoEye_t)(eEye+1) )
 	{
-		m_ActiveStereoEye = eEye;
-
-#ifdef PORTAL // portalcoop: Cancel out the other views
-		Vector viewOrigin;
-		QAngle viewAngles;
-		if ( eEye != GetFirstEye() )
-		{
-			// Not even gonna bother trying to get this work in VR
-			if ( !ShouldUseRemoteView( eEye ) && !UseVR() )
-			{
-				continue;
-			}
-
-			viewOrigin = m_View.origin;
-			viewAngles = m_View.angles;
-			GetRemoteViewOriginAndAngles( eEye, viewOrigin, viewAngles );
-
-			SetRenderingInRemoteView( true );
-		}
-		else
-		{
-			viewOrigin = m_View.origin;
-			viewAngles = m_View.angles;
-			
-			SetRenderingInRemoteView( false );
-		}
-
-		// Set for console commands, etc.
-		render->SetMainView ( viewOrigin, viewAngles );
-
-		SetRemotePlayer( FindRemotePlayer( eEye ) );
-		
 		CViewSetup &viewEye = GetView( eEye );
 
-		if ( eEye != GetFirstEye() && !UseVR() )
-		{
-			GetRemoteViewOriginAndAngles( eEye, viewEye.origin, viewEye.angles );
-		}
-#else
-		CViewSetup &viewEye = GetView( eEye );
-#endif
+
 	    float aspectRatio = engine->GetScreenAspectRatio() * 0.75f;	 // / (4/3)
 	    float limitedAspectRatio = aspectRatio;
-	    static ConVarRef sv_restrict_aspect_ratio_fov( "sv_restrict_aspect_ratio_fov" );
-	    if (
 #ifndef PORTAL // For portalcoop, this check isn't necessary
-			( sv_restrict_aspect_ratio_fov.GetInt() > 0 && engine->IsWindowedMode() && gpGlobals->maxClients > 1 ) ||
-#endif
+	    static ConVarRef sv_restrict_aspect_ratio_fov( "sv_restrict_aspect_ratio_fov" );
+	    if ( ( sv_restrict_aspect_ratio_fov.GetInt() > 0 && engine->IsWindowedMode() && gpGlobals->maxClients > 1 ) ||
 		    sv_restrict_aspect_ratio_fov.GetInt() == 2 )
 	    {
 		    limitedAspectRatio = MIN( aspectRatio, 1.85f * 0.75f ); // cap out the FOV advantage at a 1.85:1 ratio (about the widest any legit user should be)
 	    }
+#endif
 		viewEye.fov = ScaleFOVByWidthRatio( viewEye.fov, limitedAspectRatio );
 		viewEye.fovViewmodel = ScaleFOVByWidthRatio( viewEye.fovViewmodel, aspectRatio );
 
@@ -1176,20 +1124,11 @@ void CViewRender::Render( vrect_t *rect )
 			case STEREO_EYE_RIGHT:
 			case STEREO_EYE_LEFT:
 			{
-				if ( UseVR() )
-				{
-					g_pSourceVR->GetViewportBounds( (ISourceVirtualReality::VREye)(eEye - 1 ), &viewEye.x, &viewEye.y, &viewEye.width, &viewEye.height );
-					viewEye.m_nUnscaledWidth = viewEye.width;
-					viewEye.m_nUnscaledHeight = viewEye.height;
-					viewEye.m_nUnscaledX = viewEye.x;
-					viewEye.m_nUnscaledY = viewEye.y;
-				}
-#ifdef PORTAL
-				else
-				{
-					GetRemoteViewRenderBounds( eEye, viewEye.x, viewEye.y, viewEye.width, viewEye.height );
-				}
-#endif
+				g_pSourceVR->GetViewportBounds( (ISourceVirtualReality::VREye)(eEye - 1 ), &viewEye.x, &viewEye.y, &viewEye.width, &viewEye.height );
+				viewEye.m_nUnscaledWidth = viewEye.width;
+				viewEye.m_nUnscaledHeight = viewEye.height;
+				viewEye.m_nUnscaledX = viewEye.x;
+				viewEye.m_nUnscaledY = viewEye.y;
 			}
 			break;
 
@@ -1291,12 +1230,6 @@ void CViewRender::Render( vrect_t *rect )
 		}
     }
 
-	m_ActiveStereoEye = STEREO_EYE_MONO;
-
-#ifdef PORTAL
-	SetRemotePlayer( NULL );
-	SetRenderingInRemoteView( false );
-#endif
 
 	// TODO: should these be inside or outside the stereo eye stuff?
 	g_pClientMode->PostRender();

@@ -61,7 +61,6 @@
 //#include "C_Portal_Player.h"
 #include "portal_render_targets.h"
 #include "PortalRender.h"
-#include "remote_views.h"
 #endif
 #if defined( HL2_CLIENT_DLL ) || defined( CSTRIKE_DLL ) || defined( TF_CLIENT_DLL )
 #define USE_MONITORS
@@ -1077,10 +1076,7 @@ void CViewRender::DrawViewModels( const CViewSetup &viewRender, bool drawViewmod
 
 	ITexture *pRTColor = NULL;
 	ITexture *pRTDepth = NULL;
-	if( viewRender.m_eStereoEye != STEREO_EYE_MONO
-#ifdef PORTAL // portalcoop
-		&& UseVR() )
-#endif
+	if( viewRender.m_eStereoEye != STEREO_EYE_MONO )
 	{
 		pRTColor = g_pSourceVR->GetRenderTarget( (ISourceVirtualReality::VREye)(viewRender.m_eStereoEye-1), ISourceVirtualReality::RT_Color );
 		pRTDepth = g_pSourceVR->GetRenderTarget( (ISourceVirtualReality::VREye)(viewRender.m_eStereoEye-1), ISourceVirtualReality::RT_Depth );
@@ -1952,13 +1948,8 @@ void CViewRender::SetupMain3DView( const CViewSetup &viewRender, int &nClearFlag
 	{
 		ITexture *pRTColor = NULL;
 		ITexture *pRTDepth = NULL;
-		if( viewRender.m_eStereoEye != STEREO_EYE_MONO 
-#ifdef PORTAL
-			&& UseVR()
-#endif
-			)
+		if( viewRender.m_eStereoEye != STEREO_EYE_MONO )
 		{
-
 			pRTColor = g_pSourceVR->GetRenderTarget( (ISourceVirtualReality::VREye)(viewRender.m_eStereoEye-1), ISourceVirtualReality::RT_Color );
 			pRTDepth = g_pSourceVR->GetRenderTarget( (ISourceVirtualReality::VREye)(viewRender.m_eStereoEye-1), ISourceVirtualReality::RT_Depth );
 		}
@@ -2412,9 +2403,7 @@ void CViewRender::RenderView( const CViewSetup &viewRender, int nClearFlags, int
 		// maybe paint the main menu and cursor too if we're in stereo hud mode
 		if( bPaintMainMenu )
 			render->VGui_Paint( PAINT_UIPANELS | PAINT_CURSOR );
-#ifdef PORTAL
-		DrawRemoteViewBackground();
-#endif
+
 		AllowCurrentViewAccess( false );
 
 		VGui_PostRender();
@@ -4978,10 +4967,7 @@ void CSkyboxView::Draw()
 
 	ITexture *pRTColor = NULL;
 	ITexture *pRTDepth = NULL;
-	if( m_eStereoEye != STEREO_EYE_MONO
-#ifdef PORTAL // portalcoop
-		&& UseVR() )
-#endif
+	if( m_eStereoEye != STEREO_EYE_MONO )
 	{
 		pRTColor = g_pSourceVR->GetRenderTarget( (ISourceVirtualReality::VREye)(m_eStereoEye-1), ISourceVirtualReality::RT_Color );
 		pRTDepth = g_pSourceVR->GetRenderTarget( (ISourceVirtualReality::VREye)(m_eStereoEye-1), ISourceVirtualReality::RT_Depth );
@@ -5188,23 +5174,19 @@ void CFreezeFrameView::Draw( void )
 	int nTexX0 = 0, nTexY0 = 0;
 	int nTexX1 = width, nTexY1 = height;
 	int nTexWidth = width, nTexHeight = height;
-#ifdef PORTAL // portalcoop
-	if ( UseVR() )
-#endif
-	{
-		switch( m_eStereoEye )
-		{
-		case STEREO_EYE_LEFT:
-			nTexX1 = width;
-			nTexWidth *= 2;
-			break;
 
-		case STEREO_EYE_RIGHT:
-			nTexX0 = width;
-			nTexX1 = width*2;
-			nTexWidth *= 2;
-			break;
-		}
+	switch( m_eStereoEye )
+	{
+	case STEREO_EYE_LEFT:
+		nTexX1 = width;
+		nTexWidth *= 2;
+		break;
+
+	case STEREO_EYE_RIGHT:
+		nTexX0 = width;
+		nTexX1 = width*2;
+		nTexWidth *= 2;
+		break;
 	}
 
 	pRenderContext->DrawScreenSpaceRectangle( m_pFreezeFrame, x, y, width, height,

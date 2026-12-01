@@ -21,9 +21,6 @@
 
 #include "proxyentity.h"
 
-#ifdef PORTAL
-#include "remote_views.h"
-#endif
 
 //-----------------------------------------------------------------------------
 // Globals
@@ -2709,13 +2706,6 @@ ConVar mat_motion_blur_strength( "mat_motion_blur_strength", "1.0" );
 
 void DoImageSpaceMotionBlur( const CViewSetup &viewBlur, int x, int y, int w, int h )
 {
-#ifdef PORTAL
-	C_BasePlayer *pRemotePlayer = C_BasePlayer::GetViewingPlayer();
-	if ( pRemotePlayer && !pRemotePlayer->IsLocalPlayer() )
-	{
-		return;
-	}
-#endif
 #ifdef CSS_PERF_TEST
 	return;
 #endif
