@@ -166,19 +166,17 @@ void DrawRemoteViewBackground( void )
 		Color color;
 		UTIL_Portal_ColorSet_Color( colorSet, color );
 
-		int thickness = height * 0.01;
-
 		vgui::surface()->DrawSetColor( color.r(), color.g(), color.b(), 150 );
-		vgui::surface()->DrawOutlinedRect( x-thickness, y-thickness, width+x+thickness, height+y+thickness );
+		vgui::surface()->DrawOutlinedRect( x, y, width+x, height+y );
 	}
 }
 
-class CRemoteView : public CRendering3dView
+class CRemoteView : public CSimpleWorldView
 {
-	DECLARE_CLASS( CRemoteView, CRendering3dView );
+	DECLARE_CLASS( CRemoteView, CSimpleWorldView );
 public:
 	CRemoteView(CViewRender *pMainView ) : 
-		CRendering3dView( pMainView )
+		CSimpleWorldView( pMainView )
 	{
 		m_pRemotePlayer = NULL;
 	}
@@ -194,7 +192,25 @@ private:
 
 void CRemoteView::Setup( const CViewSetup &setup, int iRemoteViewIndex )
 {
-	BaseClass::Setup( setup );
+	VisibleFogVolumeInfo_t fogInfo;
+	if( g_pPortalRender->GetViewRecursionLevel() == 0 )
+	{
+		render->GetVisibleFogVolume( origin, &fogInfo );
+	}
+	else
+	{
+		render->GetVisibleFogVolume( g_pPortalRender->GetExitPortalFogOrigin(), &fogInfo );
+	}
+	
+	WaterRenderInfo_t waterInfo;
+	waterInfo.m_bCheapWater = true;
+	waterInfo.m_bRefract = false;
+	waterInfo.m_bReflect = false;
+	waterInfo.m_bReflectEntities = false;
+	waterInfo.m_bDrawWaterSurface = false;
+	waterInfo.m_bOpaqueWater = true;
+
+	BaseClass::Setup( setup, 0, false, fogInfo, waterInfo );
 	
 	m_iRemoteViewIndex = iRemoteViewIndex;
 
@@ -220,37 +236,11 @@ void CRemoteView::Draw()
 
 	// Clear the depth buffer, otherwise the main view will draw over the remote view
 	pRenderContext->ClearBuffers( false, true );
+	render->Push3DView( (*this), 0, NULL, GetFrustum() );
 
-
-	// BUGBUG: Fix this!!!  We shouldn't need to call setup vis for the sky if we're connecting
-	// the areas.  We'd have to mark all the clusters in the skybox area in the PVS of any 
-	// cluster with sky.  Then we could just connect the areas to do our vis.
-	//m_bOverrideVisOrigin could hose us here, so call direct
-	render->ViewSetupVis( false, 1, &origin );
-	render->Push3DView( (*this), m_ClearFlags, NULL, GetFrustum(), NULL );
-		
-	render->BeginUpdateLightmaps();
-	BuildWorldRenderLists( true, -1, -1 );
-	BuildRenderableRenderLists( VIEW_3DSKY );
-	render->EndUpdateLightmaps();
-
-	//g_pClientShadowMgr->ComputeShadowTextures( (*this), m_pWorldListInfo->m_LeafCount, m_pWorldListInfo->m_pLeafList );
-
-	DrawWorld( 0.0f );
-
-	// Iterate over all leaves and render objects in those leaves
-	DrawOpaqueRenderables( DEPTH_MODE_NORMAL );
-
-	// Iterate over all leaves and render objects in those leaves
-	DrawTranslucentRenderables( true, false );
-	DrawNoZBufferTranslucentRenderables();
-	
-	m_pMainView->DisableFog();
-
-	//CGlowOverlay::UpdateSkyOverlays( zFar, m_bCacheFullSceneState );
+	BaseClass::Draw();
 
 	render->PopView( GetFrustum() );
-	
 	SetRenderingInRemoteView( false );
 	SetRemotePlayer( NULL );
 }

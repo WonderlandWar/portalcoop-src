@@ -528,4 +528,43 @@ private:
 #endif
 };
 
+//-----------------------------------------------------------------------------
+// 
+//-----------------------------------------------------------------------------
+class CBaseWorldView : public CRendering3dView
+{
+	DECLARE_CLASS( CBaseWorldView, CRendering3dView );
+protected:
+	CBaseWorldView(CViewRender *pMainView) : CRendering3dView( pMainView ) {}
+
+	virtual bool	AdjustView( float waterHeight );
+
+	void			DrawSetup( float waterHeight, int flags, float waterZAdjust, int iForceViewLeaf = -1 );
+	void			DrawExecute( float waterHeight, view_id_t viewID, float waterZAdjust );
+
+	virtual void	PushView( float waterHeight );
+	virtual void	PopView();
+
+	void			SSAO_DepthPass();
+	void			DrawDepthOfField();
+};
+
+
+//-----------------------------------------------------------------------------
+// Draws the scene when there's no water or only cheap water
+//-----------------------------------------------------------------------------
+class CSimpleWorldView : public CBaseWorldView
+{
+	DECLARE_CLASS( CSimpleWorldView, CBaseWorldView );
+public:
+	CSimpleWorldView(CViewRender *pMainView) : CBaseWorldView( pMainView ) {}
+
+	void			Setup( const CViewSetup &view, int nClearFlags, bool bDrawSkybox, const VisibleFogVolumeInfo_t &fogInfo, const WaterRenderInfo_t& info, ViewCustomVisibility_t *pCustomVisibility = NULL );
+	void			Draw();
+
+private: 
+	VisibleFogVolumeInfo_t m_fogInfo;
+
+};
+
 #endif // VIEWRENDER_H
