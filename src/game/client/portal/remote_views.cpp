@@ -7,6 +7,7 @@
 #include "c_portal_player.h"
 #include "portal_util_shared.h"
 #include "viewrender.h"
+#include "view_shared.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -262,7 +263,7 @@ void CRemoteView::Draw()
 	SetupCurrentView( origin, angles, oldViewId );
 
 	render->PopView( GetFrustum() );
-
+	
 	SetRenderingInRemoteView( false );
 	SetRemotePlayer( NULL );
 }
@@ -274,11 +275,19 @@ void AddRemoteViewScenesToView( CViewRender *pView, const CViewSetup &viewRender
 		if ( !ShouldUseRemoteView( i ) )
 			continue;
 
+		render->SceneBegin();
+
 		ViewCustomVisibility_t customVisibility;
+
+		//CViewSetup backupSetup = *pView->GetViewSetup();
 
 		CRemoteView *pRemoteView = new CRemoteView( pView );
 		pRemoteView->Setup( viewRender, i, &customVisibility );
+		pView->CopyViewFrom( *((CViewSetup*)pRemoteView) );
+
 		pView->AddViewToScene( pRemoteView );
+		
+		//pView->CopyViewFrom( backupSetup );
 		SafeRelease( pRemoteView );
 	}
 }

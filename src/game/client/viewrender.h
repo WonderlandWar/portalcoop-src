@@ -317,6 +317,10 @@ public:
 	void			DriftPitch (void);
 
 	static CViewRender *	GetMainView() { return assert_cast<CViewRender *>( view ); }
+	void CopyViewFrom( const CViewSetup &viewsetup )
+	{
+		m_CurrentView = viewsetup;
+	}
 
 	void			AddViewToScene( CRendering3dView *pView ) { m_SimpleExecutor.AddView( pView ); }
 protected:
