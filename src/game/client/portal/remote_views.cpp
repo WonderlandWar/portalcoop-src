@@ -181,7 +181,7 @@ public:
 		m_pRemotePlayer = NULL;
 	}
 
-	void			Setup( const CViewSetup &setup, int iRemoteViewIndex );
+	void			Setup( const CViewSetup &setup, int iRemoteViewIndex, ViewCustomVisibility_t *pCustomVisibility );
 	void			Draw();
 
 private:
@@ -190,8 +190,10 @@ private:
 	C_BasePlayer *m_pRemotePlayer;
 };
 
-void CRemoteView::Setup( const CViewSetup &setup, int iRemoteViewIndex )
+void CRemoteView::Setup( const CViewSetup &setup, int iRemoteViewIndex, ViewCustomVisibility_t *pCustomVisibility )
 {
+	m_iRemoteViewIndex = iRemoteViewIndex;
+
 	VisibleFogVolumeInfo_t fogInfo;
 	if( g_pPortalRender->GetViewRecursionLevel() == 0 )
 	{
@@ -210,14 +212,22 @@ void CRemoteView::Setup( const CViewSetup &setup, int iRemoteViewIndex )
 	waterInfo.m_bDrawWaterSurface = false;
 	waterInfo.m_bOpaqueWater = true;
 
-	BaseClass::Setup( setup, 0, false, fogInfo, waterInfo );
-	
-	m_iRemoteViewIndex = iRemoteViewIndex;
-
 	m_pRemotePlayer = UTIL_PlayerByIndex( PlayerIndexFromRemoteView( iRemoteViewIndex ) );
 
-	origin = m_pRemotePlayer->EyePosition();
-	angles = m_pRemotePlayer->EyeAngles();
+	Vector playerOrigin = m_pRemotePlayer->EyePosition();
+	QAngle playerAngles = m_pRemotePlayer->EyeAngles();
+
+	VisOverrideData_t data;
+	data.m_vecVisOrigin = playerOrigin;
+	pCustomVisibility->ForceVisOverride( data );
+	pCustomVisibility->AddVisOrigin( playerOrigin );
+
+	BaseClass::Setup( setup, 0, false, fogInfo, waterInfo, pCustomVisibility );
+
+	// Must come AFTER the setup
+
+	origin = playerOrigin;
+	angles = playerAngles;
 
 	GetRemoteViewRenderBounds( iRemoteViewIndex, x, y, width, height );
 
@@ -239,8 +249,8 @@ void CRemoteView::Draw()
 	// Clear the depth buffer, otherwise the main view will draw over the remote view
 	pRenderContext->ClearBuffers( false, true );
 	
-	unsigned int retFlags = 0;
-	render->ViewSetupVisEx( false, 1, &origin, retFlags );
+	unsigned int visFlags = 0;
+	render->ViewSetupVisEx( false, 1, &origin, visFlags );
 
 	render->Push3DView( (*this), 0, NULL, GetFrustum() );
 
@@ -264,8 +274,10 @@ void AddRemoteViewScenesToView( CViewRender *pView, const CViewSetup &viewRender
 		if ( !ShouldUseRemoteView( i ) )
 			continue;
 
+		ViewCustomVisibility_t customVisibility;
+
 		CRemoteView *pRemoteView = new CRemoteView( pView );
-		pRemoteView->Setup( viewRender, i );
+		pRemoteView->Setup( viewRender, i, &customVisibility );
 		pView->AddViewToScene( pRemoteView );
 		SafeRelease( pRemoteView );
 	}
