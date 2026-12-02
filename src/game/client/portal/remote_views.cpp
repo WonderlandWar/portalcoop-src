@@ -187,18 +187,23 @@ public:
 
 private:
 
-	int m_iRemoteViewIndex;
+	//int m_iRemoteViewIndex;
 	C_BasePlayer *m_pRemotePlayer;
 };
 
 void CRemoteView::Setup( const CViewSetup &setup, int iRemoteViewIndex, ViewCustomVisibility_t *pCustomVisibility )
 {
-	m_iRemoteViewIndex = iRemoteViewIndex;
+	//m_iRemoteViewIndex = iRemoteViewIndex;
+
+	m_pRemotePlayer = UTIL_PlayerByIndex( PlayerIndexFromRemoteView( iRemoteViewIndex ) );
+
+	Vector playerOrigin = m_pRemotePlayer->EyePosition();
+	QAngle playerAngles = m_pRemotePlayer->EyeAngles();
 
 	VisibleFogVolumeInfo_t fogInfo;
 	if( g_pPortalRender->GetViewRecursionLevel() == 0 )
 	{
-		render->GetVisibleFogVolume( origin, &fogInfo );
+		render->GetVisibleFogVolume( playerOrigin, &fogInfo );
 	}
 	else
 	{
@@ -206,17 +211,7 @@ void CRemoteView::Setup( const CViewSetup &setup, int iRemoteViewIndex, ViewCust
 	}
 	
 	WaterRenderInfo_t waterInfo;
-	waterInfo.m_bCheapWater = true;
-	waterInfo.m_bRefract = false;
-	waterInfo.m_bReflect = false;
-	waterInfo.m_bReflectEntities = false;
-	waterInfo.m_bDrawWaterSurface = false;
-	waterInfo.m_bOpaqueWater = true;
-
-	m_pRemotePlayer = UTIL_PlayerByIndex( PlayerIndexFromRemoteView( iRemoteViewIndex ) );
-
-	Vector playerOrigin = m_pRemotePlayer->EyePosition();
-	QAngle playerAngles = m_pRemotePlayer->EyeAngles();
+	CViewRender::GetMainView()->DetermineWaterRenderInfo( fogInfo, waterInfo );
 
 	VisOverrideData_t data;
 	data.m_vecVisOrigin = playerOrigin;
