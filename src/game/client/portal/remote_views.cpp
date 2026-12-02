@@ -227,6 +227,8 @@ void CRemoteView::Setup( const CViewSetup &setup, int iRemoteViewIndex )
 	m_nUnscaledY = y;
 }
 
+extern void SetupCurrentView( const Vector &vecOrigin, const QAngle &angles, view_id_t viewID );
+
 void CRemoteView::Draw()
 {
 	SetRenderingInRemoteView ( true );
@@ -238,9 +240,15 @@ void CRemoteView::Draw()
 	pRenderContext->ClearBuffers( false, true );
 	render->Push3DView( (*this), 0, NULL, GetFrustum() );
 
+	view_id_t oldViewId = CurrentViewID();
+	SetupCurrentView( origin, angles, VIEW_REMOTE );
+
 	BaseClass::Draw();
+	
+	SetupCurrentView( origin, angles, oldViewId );
 
 	render->PopView( GetFrustum() );
+
 	SetRenderingInRemoteView( false );
 	SetRemotePlayer( NULL );
 }
