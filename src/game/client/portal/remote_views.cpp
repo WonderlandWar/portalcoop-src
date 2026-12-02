@@ -270,8 +270,6 @@ void AddRemoteViewScenesToView( CViewRender *pView, const CViewSetup &viewRender
 		if ( !ShouldUseRemoteView( i ) )
 			continue;
 
-		render->SceneBegin();
-
 		ViewCustomVisibility_t customVisibility;
 
 		//CViewSetup backupSetup = *pView->GetViewSetup();
