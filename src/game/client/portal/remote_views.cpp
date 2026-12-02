@@ -166,7 +166,7 @@ void DrawRemoteViewBackground( void )
 		Color color;
 		UTIL_Portal_ColorSet_Color( colorSet, color );
 
-		vgui::surface()->DrawSetColor( color.r(), color.g(), color.b(), 150 );
+		vgui::surface()->DrawSetColor( color.r(), color.g(), color.b(), 200 );
 		vgui::surface()->DrawOutlinedRect( x, y, width+x, height+y );
 	}
 }
@@ -238,6 +238,10 @@ void CRemoteView::Draw()
 
 	// Clear the depth buffer, otherwise the main view will draw over the remote view
 	pRenderContext->ClearBuffers( false, true );
+	
+	unsigned int retFlags = 0;
+	render->ViewSetupVisEx( false, 1, &origin, retFlags );
+
 	render->Push3DView( (*this), 0, NULL, GetFrustum() );
 
 	view_id_t oldViewId = CurrentViewID();
