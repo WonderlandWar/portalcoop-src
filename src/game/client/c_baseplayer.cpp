@@ -53,7 +53,7 @@
 #include "client_virtualreality.h"
 #ifdef PORTAL
 #include "c_portal_player.h"
-#include "remote_views.h"
+#include "c_remote_views.h"
 #endif
 
 #ifdef TF_CLIENT_DLL

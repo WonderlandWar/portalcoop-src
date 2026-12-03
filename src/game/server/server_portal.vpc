@@ -370,6 +370,8 @@ $Project "Server (Portal)"
 			$File 	"portal\info_player_ping_detector.cpp"
 			$File 	"portal\pcoop_progress.cpp"
 			$File 	"portal\pcoop_progress.h"
+			$File	"$SRCDIR\game\shared\portal\remote_views_shared.cpp"
+			$File	"$SRCDIR\game\shared\portal\remote_views_shared.h"
 			
 			// Portal 2 stuff
 			$File	"portal\env_portal_laser.cpp"

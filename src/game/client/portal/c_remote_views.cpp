@@ -1,5 +1,6 @@
 #include "cbase.h"
-#include "remote_views.h"
+#include "c_remote_views.h"
+#include "remote_views_shared.h"
 #include "view_shared.h"
 #include "c_playerresource.h"
 #include "VGuiMatSurface/IMatSystemSurface.h"
@@ -57,38 +58,20 @@ void CalcNumRemoteViews( bool bRemoteViewPressed )
 		return;
 	}
 
-	if ( gpGlobals->maxClients <= 1 // No singleplayer support
-		|| gpGlobals->maxClients > 3 // 3 player is the max supported player count
-		)
+	if ( !ShouldUseRemoteViews() )
 	{
 		g_iNumRemoteViews = 0;
 	}
 	else
 	{
-		g_iNumRemoteViews = gpGlobals->maxClients - 1; // Everybody (except the local player)
+		g_iNumRemoteViews = GetNumRemoteViewPlayers() - 1; // Everybody (except the local player)
 	}
 }
 
 bool ShouldUseRemoteView( int iView )
 {
 	int iPlayerIndex = PlayerIndexFromRemoteView( iView );
-	if ( !g_PR->IsConnected( iPlayerIndex ) )
-	{
-		return false;
-	}
-
-	C_BasePlayer *pPlayer = UTIL_PlayerByIndex( iPlayerIndex );
-	if ( !pPlayer )
-	{
-		return false;
-	}
-
-	if ( pPlayer->IsObserver() )
-	{
-		return false;
-	}
-
-	return true;
+	return ShouldUseRemoteViewForPlayer( iPlayerIndex );
 }
 
 ConVar remote_view_x("remote_view_x", "0.79" );

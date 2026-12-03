@@ -23,7 +23,6 @@
 #include "materialsystem/imaterialvar.h"
 #include "tier0/vprof.h"
 #include "clientmode_portal.h"
-#include "remote_views.h"
 
 #define PORTALRENDERABLE_FLATBASIC_MINPIXELVIS 0.0f
 

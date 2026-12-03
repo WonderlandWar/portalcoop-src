@@ -41,6 +41,7 @@
 #include "physicsshadowclone.h"
 #include "weapon_portalgun_shared.h"
 #include "modelentities.h"
+#include "remote_views_shared.h"
 
 extern CBaseEntity* g_pLastSpawn;
 
@@ -2788,6 +2789,8 @@ void PortalSetupVisibility(CBaseEntity* pPlayer, int area, unsigned char* pvs, i
 	}
 }
 
+static bool g_bSetupVisibilityRecursive = false;
+
 void CPortal_Player::SetupVisibility(CBaseEntity* pViewEntity, unsigned char* pvs, int pvssize)
 {
 	BaseClass::SetupVisibility(pViewEntity, pvs, pvssize);
@@ -2829,6 +2832,19 @@ void CPortal_Player::SetupVisibility(CBaseEntity* pViewEntity, unsigned char* pv
 	}
 
 	PortalSetupVisibility(this, area, pvs, pvssize);
+	if ( !g_bSetupVisibilityRecursive )
+	{
+		g_bSetupVisibilityRecursive = true;
+		for ( int i = 1; i <= gpGlobals->maxClients; ++i )
+		{
+			if ( !ShouldUseRemoteViewForPlayer( i ) )
+				continue;
+
+			CBasePlayer *pPlayer = UTIL_PlayerByIndex( i );
+			pPlayer->SetupVisibility( pViewEntity, pvs, pvssize );
+		}
+		g_bSetupVisibilityRecursive = false;
+	}
 }
 
 

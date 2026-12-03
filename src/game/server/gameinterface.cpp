@@ -127,6 +127,7 @@ extern ConVar tf_mm_servermode;
 #include "portal_gamerules.h"
 #include "player_resource.h"
 #include "vis/gamemounter.h"
+#include "remote_views_shared.h"
 extern void ResetNumCamerasDetatched();
 #endif
 
@@ -3000,6 +3001,33 @@ int TestAreaPortalVisibilityThroughPortals ( CFuncAreaPortalBase* pAreaPortal, e
 	
 	return 0;
 }
+
+int TestAreaPortalVisibilityThroughRemotePlayers( CFuncAreaPortalBase* pAreaPortal, CBasePlayer *pViewingPlayer, edict_t *pViewEntity, unsigned char *pvs, int pvssize )
+{
+	int isOpen = 0;
+
+	for ( int i = 1; i <= gpGlobals->maxClients; ++i )
+	{
+		if ( !ShouldUseRemoteViewForPlayer( i ) )
+			continue;
+		
+		CBasePlayer *pPlayer = UTIL_PlayerByIndex( i );
+
+		if ( pPlayer == pViewingPlayer )
+			continue;
+
+		const Vector &org = pPlayer->EyePosition();
+		float fovDistanceAdjustFactor = pPlayer->GetFOVDistanceAdjustFactorForNetworking();
+		bool bIsOpenOnClient = true;
+
+		if ( pAreaPortal->UpdateVisibility( org, fovDistanceAdjustFactor, bIsOpenOnClient ) )
+		{
+			isOpen = true;
+		}
+	}
+	
+	return isOpen;
+}
 #endif
 
 //-----------------------------------------------------------------------------
@@ -3069,6 +3097,11 @@ void CServerGameClients::ClientSetupVisibility( edict_t *pViewEntity, edict_t *p
 		if ( isOpen[iOutPortal] == 0 )
 		{
 			isOpen[iOutPortal] = TestAreaPortalVisibilityThroughPortals( pCur, pViewEntity, pvs, pvssize );
+		}
+
+		if ( isOpen[iOutPortal] == 0 )
+		{
+			isOpen[iOutPortal] = TestAreaPortalVisibilityThroughRemotePlayers( pCur, pPlayer, pViewEntity, pvs, pvssize );
 		}
 #endif
 

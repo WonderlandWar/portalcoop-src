@@ -30,7 +30,6 @@
 #include "c_weapon_portalgun.h"
 #include "clientstate.h"
 #include "dt_utlvector_recv.h"
-#include "remote_views.h"
 
 #include "gameui/BonusMapsDialog.h"
 

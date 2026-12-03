@@ -19,7 +19,7 @@
 #include "view_scene.h"
 #include "viewrender.h"
 #include "vprof.h"
-#include "remote_views.h"
+#include "c_remote_views.h"
 
 CLIENTEFFECT_REGISTER_BEGIN( PrecachePortalDrawingMaterials )
 CLIENTEFFECT_MATERIAL( "shadertest/wireframe" )
@@ -992,11 +992,6 @@ void CPortalRender::OverlayPortalRenderTargets( float w, float h )
 
 void CPortalRender::UpdateDepthDoublerTexture( const CViewSetup &viewSetup )
 {
-	if ( IsRenderingInRemoteView() )
-	{
-		return;
-	}
-
 	bool bShouldUpdate = false;
 
 	for( int i = m_ActivePortals.Count(); --i >= 0; )
