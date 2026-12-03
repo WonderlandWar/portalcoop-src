@@ -2844,6 +2844,10 @@ void CPortal_Player::SetupVisibility(CBaseEntity* pViewEntity, unsigned char* pv
 					continue;
 
 				CBasePlayer *pPlayer = UTIL_PlayerByIndex( i );
+
+				if ( pPlayer == this )
+					continue;
+
 				pPlayer->SetupVisibility( pViewEntity, pvs, pvssize );
 			}
 			g_bSetupVisibilityRecursive = false;
