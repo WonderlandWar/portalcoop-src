@@ -3004,6 +3004,9 @@ int TestAreaPortalVisibilityThroughPortals ( CFuncAreaPortalBase* pAreaPortal, e
 
 int TestAreaPortalVisibilityThroughRemotePlayers( CFuncAreaPortalBase* pAreaPortal, CBasePlayer *pViewingPlayer, edict_t *pViewEntity, unsigned char *pvs, int pvssize )
 {
+	if ( !ShouldUseRemoteViews() )
+		return false;
+
 	int isOpen = 0;
 
 	for ( int i = 1; i <= gpGlobals->maxClients; ++i )

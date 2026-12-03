@@ -137,6 +137,9 @@ void SetRenderingInRemoteView( bool bIsRemoteView )
 
 void DrawRemoteViewBackground( void )
 {
+	if ( !ShouldUseRemoteViews() )
+		return;
+
 	for ( int i = 0; i < GetNumRemoteViews(); ++i )
 	{
 		if ( !ShouldUseRemoteView( i ) )
@@ -248,6 +251,9 @@ void CRemoteView::Draw()
 
 void AddRemoteViewScenesToView( CViewRender *pView, const CViewSetup &viewRender )
 {
+	if ( !ShouldUseRemoteViews() )
+		return;
+
 	for ( int i = 0; i < GetNumRemoteViews(); ++i )
 	{
 		if ( !ShouldUseRemoteView( i ) )

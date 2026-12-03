@@ -2832,18 +2832,22 @@ void CPortal_Player::SetupVisibility(CBaseEntity* pViewEntity, unsigned char* pv
 	}
 
 	PortalSetupVisibility(this, area, pvs, pvssize);
-	if ( !g_bSetupVisibilityRecursive )
-	{
-		g_bSetupVisibilityRecursive = true;
-		for ( int i = 1; i <= gpGlobals->maxClients; ++i )
-		{
-			if ( !ShouldUseRemoteViewForPlayer( i ) )
-				continue;
 
-			CBasePlayer *pPlayer = UTIL_PlayerByIndex( i );
-			pPlayer->SetupVisibility( pViewEntity, pvs, pvssize );
+	if ( ShouldUseRemoteViews() )
+	{
+		if ( !g_bSetupVisibilityRecursive )
+		{
+			g_bSetupVisibilityRecursive = true;
+			for ( int i = 1; i <= gpGlobals->maxClients; ++i )
+			{
+				if ( !ShouldUseRemoteViewForPlayer( i ) )
+					continue;
+
+				CBasePlayer *pPlayer = UTIL_PlayerByIndex( i );
+				pPlayer->SetupVisibility( pViewEntity, pvs, pvssize );
+			}
+			g_bSetupVisibilityRecursive = false;
 		}
-		g_bSetupVisibilityRecursive = false;
 	}
 }
 

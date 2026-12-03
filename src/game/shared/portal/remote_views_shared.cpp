@@ -1,5 +1,6 @@
 #include "cbase.h"
 #include "portal_shareddefs.h"
+#include "portal_gamerules.h"
 #ifdef CLIENT_DLL
 #include "c_playerresource.h"
 #endif
@@ -18,6 +19,11 @@ int GetNumRemoteViewPlayers( void )
 
 bool ShouldUseRemoteViews( void )
 {
+	if ( !PortalGameRules() || PortalGameRules()->IsGamePaused() )
+	{
+		return false;
+	}
+
 	//if ( gpGlobals->maxClients == 1 ) // No singleplayer support
 	//	return false;
 
@@ -31,9 +37,6 @@ bool ShouldUseRemoteViews( void )
 
 bool ShouldUseRemoteViewForPlayer( int iPlayerIndex )
 {
-	if ( !ShouldUseRemoteViews() )
-		return false;
-
 #ifdef CLIENT_DLL
 	if ( !g_PR->IsConnected( iPlayerIndex ) )
 	{
