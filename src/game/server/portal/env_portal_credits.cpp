@@ -101,8 +101,6 @@ void CPortalCredits::RollOutroCredits()
 {
 	sv_unlockedchapters.SetValue( "15" );
 	
-	CBasePlayer *pPlayer = UTIL_GetLocalPlayer();
-
 	CReliableBroadcastRecipientFilter user;
 
 	UserMessageBegin( user, "CreditsPortalMsg" );
@@ -144,8 +142,6 @@ void CPortalCredits::InputRollPortalOutroCredits( inputdata_t &inputdata )
 
 void CPortalCredits::InputShowLogo( inputdata_t &inputdata )
 {
-	CBasePlayer *pPlayer = UTIL_GetLocalPlayer();
-
 	CReliableBroadcastRecipientFilter user;
 
 	if ( m_flLogoLength )
@@ -170,8 +166,6 @@ void CPortalCredits::InputSetLogoLength( inputdata_t &inputdata )
 
 void CPortalCredits::InputRollCredits( inputdata_t &inputdata )
 {
-	CBasePlayer *pPlayer = UTIL_GetLocalPlayer();
-
 	CReliableBroadcastRecipientFilter user;
 
 	UserMessageBegin( user, "CreditsPortalMsg" );
