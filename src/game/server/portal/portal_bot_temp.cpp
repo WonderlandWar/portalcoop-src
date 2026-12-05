@@ -38,6 +38,7 @@ static ConVar bot_mimic_yaw_offset( "bot_mimic_yaw_offset", "180", 0, "Offsets t
 ConVar bot_selectweaponslot( "bot_selectweaponslot", "-1", FCVAR_CHEAT, "set to weapon slot that bot should switch to." );
 ConVar bot_randomnames( "bot_randomnames", "0", FCVAR_CHEAT );
 ConVar bot_jump( "bot_jump", "0", FCVAR_CHEAT, "Force all bots to repeatedly jump." );
+ConVar bot_anglefixup( "bot_anglefixup", "1", FCVAR_CHEAT, "Bots try to reorient themselves if they walk into something" );
 
 static int BotNumber = 1;
 
@@ -308,7 +309,7 @@ void Bot_Think( CPortal_Player *pBot )
 		}
 
 		// Only turn if I haven't been hurt
-		if ( !pBot->IsEFlagSet(EFL_BOT_FROZEN) && pBot->m_iHealth == 100 )
+		if ( bot_anglefixup.GetBool() && !pBot->IsEFlagSet(EFL_BOT_FROZEN) && pBot->m_iHealth == 100 )
 		{
 			Vector vecEnd;
 			Vector forward;
