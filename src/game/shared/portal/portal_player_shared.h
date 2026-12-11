@@ -47,4 +47,7 @@ void TracePlayerBoxAgainstCollidables( trace_t& trace,
 									   const Vector& boxLocalMin,
 									   const Vector& boxLocalMax );
 
+#define COOP_PING_SOUNDSCRIPT_NAME "Player.Coop_Ping"
+#define COOP_PING_SOUNDSCRIPT_NAME_HUD "Player.Coop_Ping_Hud"
+
 #endif //PORTAL_PLAYER_SHARED_h

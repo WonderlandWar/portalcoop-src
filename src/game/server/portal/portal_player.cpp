@@ -697,8 +697,6 @@ void RestorePortalPlayerData( CPortal_Player *pPlayer )
 ConVar sv_portal_coop_ping_cooldown_time( "sv_portal_coop_ping_cooldown_time", "0.5", FCVAR_REPLICATED, "Time (in seconds) between coop pings", true, 0.1f, false, 60.0f );
 ConVar sv_portal_coop_allow_ping("sv_portal_coop_allow_ping", "1", FCVAR_REPLICATED, "Sets if players are allowed to ping");
 
-#define COOP_PING_SOUNDSCRIPT_NAME "Player.Coop_Ping"
-//#define COOP_PING_PARTICLE_NAME "command_target_ping"
 #define COOP_PING_PARTICLE_NAME_ORANGE "command_target_ping_orange"
 #define COOP_PING_PARTICLE_NAME_RED "command_target_ping_red"
 #define COOP_PING_PARTICLE_NAME_LIGHTBLUE "command_target_ping_lightblue"
@@ -811,6 +809,7 @@ void CPortal_Player::Precache(void)
 	PrecacheParticleSystem( COOP_PING_PARTICLE_NAME_GREEN );
 	//PrecacheParticleSystem( "command_target_ping_just_arrows" );
 	PrecacheScriptSound( COOP_PING_SOUNDSCRIPT_NAME );
+	PrecacheScriptSound( COOP_PING_SOUNDSCRIPT_NAME_HUD );
 
 	PrecacheScriptSound("PortalPlayer.EnterPortal");
 	PrecacheScriptSound("PortalPlayer.ExitPortal");
@@ -1368,7 +1367,7 @@ void CPortal_Player::PlayCoopPingEffect( void )
 			ShowAnnotation( tr.endpos, -1, entindex() );
 		}
 
-		EmitSound( COOP_PING_SOUNDSCRIPT_NAME );
+		//EmitSound( COOP_PING_SOUNDSCRIPT_NAME );
 	}
 
 	// Note this in the player proxy

@@ -22,6 +22,7 @@
 #include "ienginevgui.h"
 #include "c_weapon_portalgun.h"
 #include "c_npc_portal_turret_floor.h"
+#include "engine/IEngineSound.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -295,6 +296,34 @@ void CTFAnnotationsPanel::UpdateAnnotations( void )
 	}
 }
 
+static void PlayPingHudSound()
+{
+	// Was:
+	//vgui::surface()->PlaySound( "npc/roller/mine/rmine_chirp_quest1.wav" );
+
+	CSoundParameters params;
+	if ( C_BaseEntity::GetParametersForSound( COOP_PING_SOUNDSCRIPT_NAME_HUD, params, NULL ) )
+	{
+		CLocalPlayerFilter filter;
+
+		EmitSound_t ep;
+		ep.m_nChannel = CHAN_STATIC;
+		ep.m_pSoundName = COOP_PING_SOUNDSCRIPT_NAME_HUD;
+		ep.m_flVolume = params.volume;
+		ep.m_SoundLevel = params.soundlevel;
+		ep.m_nFlags = SND_CHANGE_VOL;
+		ep.m_nPitch = params.pitch;
+		ep.m_pOrigin = NULL;
+
+		C_BaseEntity::EmitSound( filter, SOUND_FROM_WORLD, ep );
+	}
+}
+
+static void PlayPingPlayerSound( C_BaseEntity *pPlayer )
+{
+	pPlayer->EmitSound( COOP_PING_SOUNDSCRIPT_NAME );
+}
+
 ConVar cl_portal_coop_show_annotations("cl_portal_coop_show_annotations", "1", FCVAR_ARCHIVE | FCVAR_CLIENTCMD_CAN_EXECUTE, "Sets if you can see your own alerts when pinging");
 ConVar cl_portal_coop_show_my_annotations("cl_portal_coop_show_my_annotations", "1", FCVAR_ARCHIVE | FCVAR_CLIENTCMD_CAN_EXECUTE, "Sets if you can see your own alerts when pinging");
 
@@ -316,12 +345,16 @@ void CTFAnnotationsPanel::AddAnnotation( IGameEvent * event )
 	bool bShowEffect = event->GetBool( "show_effect" );
 	int iForcedPingIcon = event->GetInt( "forcedpingicon" );
 
-	if ( ( !cl_portal_coop_show_my_annotations.GetBool() && ClientEntityList().GetEnt(iOwnerEntIndex) == C_BasePlayer::GetLocalPlayer() ||
+	C_BasePlayer *pLocalPlayer = C_BasePlayer::GetLocalPlayer();
+	C_BaseEntity *pPingOwner = ClientEntityList().GetEnt(iOwnerEntIndex);
+
+	if ( ( !cl_portal_coop_show_my_annotations.GetBool() && pPingOwner == pLocalPlayer ) ||
 		!cl_portal_coop_show_annotations.GetBool() ) 
-		)
 	{
+		PlayPingPlayerSound( pPingOwner );
 		return;
 	}
+
 	Vector location;
 
 	location.x = x;
@@ -347,8 +380,8 @@ void CTFAnnotationsPanel::AddAnnotation( IGameEvent * event )
 
 		if ( pCallout->IsVisible() )
 		{
-			vgui::surface()->PlaySound( "npc/roller/mine/rmine_chirp_answer1.wav" );
-
+			PlayPingHudSound();
+			
 			if ( bShowEffect )
 			{
 				if ( pFollowEntity && pFollowEntity->ParticleProp())
