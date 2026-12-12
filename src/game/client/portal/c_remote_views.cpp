@@ -13,6 +13,7 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
+static bool g_bViewButtonPressed = false;
 static int g_iNumRemoteViews = 0;
 
 int GetNumRemoteViews( void )
@@ -50,9 +51,9 @@ int PlayerIndexFromRemoteView( int iView )
 	return -1;
 }
 
-void CalcNumRemoteViews( bool bRemoteViewPressed )
+void CalcNumRemoteViews()
 {
-	if ( !bRemoteViewPressed )
+	if ( !g_bViewButtonPressed )
 	{
 		g_iNumRemoteViews = 0;
 		return;
@@ -171,6 +172,8 @@ public:
 	void			Setup( const CViewSetup &setup, int iRemoteViewIndex, ViewCustomVisibility_t *pCustomVisibility );
 	void			Draw();
 
+	void			FireGameEvent( IGameEvent *event );
+
 private:
 
 	//int m_iRemoteViewIndex;
@@ -276,13 +279,44 @@ void AddRemoteViewScenesToView( CViewRender *pView, const CViewSetup &viewRender
 
 static void InRemoteView_f()
 {
-	CalcNumRemoteViews( true );
+	g_bViewButtonPressed = true;
+	CalcNumRemoteViews();
 }
 
 static void OutRemoteView_f()
 {
-	CalcNumRemoteViews( false );
+	g_bViewButtonPressed = false;
+	CalcNumRemoteViews();
 }
 
 static ConCommand in_remote_view( "+remote_view", InRemoteView_f, "" );
 static ConCommand out_remote_view( "-remote_view", OutRemoteView_f, "" );
+
+
+class CGlobalRemoteView : public CGameEventListener
+{
+public:
+	CGlobalRemoteView();
+
+	void FireGameEvent( IGameEvent *event );
+};
+
+CGlobalRemoteView::CGlobalRemoteView()
+{
+	ListenForGameEvent( "player_client_client" );
+	ListenForGameEvent( "player_disconnect" );
+}
+
+void CGlobalRemoteView::FireGameEvent( IGameEvent *event )
+{
+	if ( !Q_strcmp( event->GetName(), "player_client_client" ) )
+	{
+		CalcNumRemoteViews();
+	}
+	else if ( !Q_strcmp( event->GetName(), "player_disconnect" ) )
+	{
+		CalcNumRemoteViews();
+	}
+}
+
+CGlobalRemoteView g_GlobalRemoteView;
