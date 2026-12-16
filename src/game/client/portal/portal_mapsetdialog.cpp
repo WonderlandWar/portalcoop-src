@@ -243,8 +243,13 @@ CMapSetDialog::CMapSetDialog(Panel *parent, const char *panelName) : Frame(paren
 	m_pPasswordTextEntry = new vgui::TextEntry(this, "PasswordTextEntry");
 	m_pPasswordTextEntry->SetText( "" );
 	
-	m_pSteamNetworkingCheck = new vgui::CheckButton(this, "SteamNetworkingCheck", "#Start_Server_SteamNetworking");
-	m_pSteamNetworkingCheck->SetSelected( sv_use_steam_networking.GetBool() );
+	m_pVisibilityType = new vgui::ComboBox(this, "VisibilityType", 0, false);
+	m_pVisibilityType->AddItem( "#Server_Visibility_Local", NULL );
+	m_pVisibilityType->AddItem( "#Server_Visibility_FriendsOnly", NULL );
+	m_pVisibilityType->AddItem( "#Server_Visibility_Unlisted", NULL );
+	m_pVisibilityType->AddItem( "#Server_Visibility_Global", NULL );
+	m_pVisibilityType->SilentActivateItem( SV_VIS_FRIENDSONLY );
+
 
 	LoadControlSettings( "Resource/MapSetDialog.res" );
 }
@@ -344,10 +349,25 @@ void CMapSetDialog::OnCommand( const char *command )
 			ConVarRef sv_password( "sv_password" );
 			m_pPasswordTextEntry->GetText( szBuffer, sizeof( szBuffer ) );
 			sv_password.SetValue( szBuffer );
+
+			VisibilityType_t serverVisibility = (VisibilityType_t)m_pVisibilityType->GetActiveItem();
 		
 			ConVarRef sv_use_steam_networking( "sv_use_steam_networking" );
-			sv_use_steam_networking.SetValue( m_pSteamNetworkingCheck->IsSelected() );
-		
+			ConVarRef sv_lan( "sv_lan" );
+
+			bool bLanServer = serverVisibility == SV_VIS_LOCAL;
+			bool bFriendsOnly = serverVisibility == SV_VIS_FRIENDSONLY;
+			bool bGlobal = serverVisibility == SV_VIS_GLOBAL;
+
+			sv_lan.SetValue( bLanServer );
+			sv_use_steam_networking.SetValue( !bLanServer );
+			
+			ConVarRef sv_friends_only( "sv_friends_only" );
+			sv_friends_only.SetValue( bFriendsOnly );
+				
+			ConVarRef sv_allow_server_adverisement_to_master_server( "sv_allow_server_adverisement_to_master_server" );
+			sv_allow_server_adverisement_to_master_server.SetValue( bGlobal );
+
 			// Set commentary
 			ConVarRef commentary( "commentary" );
 			commentary.SetValue( false );

@@ -7,7 +7,15 @@
 #include "vgui_controls/Frame.h"
 #include "vgui_controls/PanelListPanel.h"
 #include "vgui_controls/TextEntry.h"
-#include "vgui_controls/CheckButton.h"
+#include "vgui_controls/ComboBox.h"
+
+enum VisibilityType_t
+{
+	SV_VIS_LOCAL,
+	SV_VIS_FRIENDSONLY,
+	SV_VIS_UNLISTED,
+	SV_VIS_GLOBAL,
+};
 
 class CMapSetItemPanelMapSet;
 
@@ -37,7 +45,8 @@ private:
 	
 	vgui::TextEntry *m_pHostnameTextEntry;
 	vgui::TextEntry *m_pPasswordTextEntry;
-	vgui::CheckButton *m_pSteamNetworkingCheck;
+	//vgui::CheckButton *m_pSteamNetworkingCheck;
+	vgui::ComboBox *m_pVisibilityType;
 };
 
 
