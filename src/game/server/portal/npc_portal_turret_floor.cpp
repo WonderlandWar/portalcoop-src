@@ -252,7 +252,7 @@ void CNPC_Portal_FloorTurret::UpdateOnRemove( void )
 //-----------------------------------------------------------------------------
 int CNPC_Portal_FloorTurret::OnTakeDamage( const CTakeDamageInfo &info )
 {
-	if ( m_lifeState == LIFE_ALIVE && ( info.GetDamageType() & DMG_BULLET ) && !info.GetAttacker()->IsPlayer() )
+	if ( m_lifeState == LIFE_ALIVE && m_bEnabled && ( info.GetDamageType() & DMG_BULLET ) && !info.GetAttacker()->IsPlayer() )
 	{
 		if ( gpGlobals->curtime > m_fNextTalk )
 		{
@@ -1436,7 +1436,9 @@ void CNPC_Portal_FloorTurret::StartTouch( CBaseEntity *pOther )
 
 			// Check if another turret is hitting us
 			CNPC_Portal_FloorTurret *pPortalFloor = dynamic_cast<CNPC_Portal_FloorTurret*>( pOther );
-			if ( pPortalFloor && pPortalFloor->m_lifeState == LIFE_ALIVE )
+			if ( pPortalFloor && pPortalFloor->m_lifeState == LIFE_ALIVE && pPortalFloor->m_bEnabled && // The other turret must be alive
+				m_lifeState == LIFE_ALIVE && m_bEnabled // We must be alive too
+				)
 			{
 				Vector vTurretVelocity, vOtherVelocity;
 				pTurretPhys->GetVelocity( &vTurretVelocity, NULL );
