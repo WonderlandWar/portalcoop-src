@@ -862,7 +862,7 @@ ConVarRef suitcharger( "sk_suitcharger" );
 			{
 				killer_weapon_name = STRING( pInflictor->m_iClassname );
 			}
-#ifndef PORTAL
+
 			// strip the NPC_* or weapon_* from the inflictor's classname
 			if ( strncmp( killer_weapon_name, "weapon_", 7 ) == 0 )
 			{
@@ -876,7 +876,6 @@ ConVarRef suitcharger( "sk_suitcharger" );
 			{
 				killer_weapon_name += 5;
 			}
-#endif
 		}
 
 		IGameEvent * event = gameeventmanager->CreateEvent( "player_death" );
@@ -1683,7 +1682,11 @@ ConVarRef suitcharger( "sk_suitcharger" );
 				if ( !pPlayer->ShouldAnnounceAchievement() )
 					return;
 
-				int nAchievementID = pKeyValues->GetInt( "achievementID" );
+				KeyValues *pAchievementIDKey = pKeyValues->FindKey( "achievementID" );
+				if ( !pAchievementIDKey )
+					return;
+
+				int nAchievementID = pAchievementIDKey->GetInt();
 
 #ifdef TF_DLL
 				// Josh:

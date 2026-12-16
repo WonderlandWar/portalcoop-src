@@ -564,6 +564,13 @@ const char *CPortalGameRules::GetGameDescription( void )
 	}
 
 	//=========================================================
+	// Deathnotice
+	//=========================================================
+	void CPortalGameRules::DeathNotice( CBasePlayer *pVictim, const CTakeDamageInfo &info )
+	{
+	}
+
+	//=========================================================
 	// WeaponShouldRespawn - any conditions inhibiting the
 	// respawning of this weapon?
 	//=========================================================

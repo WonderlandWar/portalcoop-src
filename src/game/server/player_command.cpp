@@ -14,10 +14,6 @@
 #include "movehelper_server.h"
 #include "iservervehicle.h"
 #include "tier0/vprof.h"
-#ifdef PORTAL
-#include "portal_player.h"
-#endif
-
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -319,26 +315,29 @@ void CommentarySystem_PePlayerRunCommand( CBasePlayer *player, CUserCmd *ucmd );
 //-----------------------------------------------------------------------------
 void CPlayerMove::RunCommand ( CBasePlayer *player, CUserCmd *ucmd, IMoveHelper *moveHelper )
 {
-	const int nTicksAllowedForProcessing = player->ConsumeMovementTicksForUserCmdProcessing( 1 );
-	if ( !player->IsBot() && !player->IsHLTV() && ( nTicksAllowedForProcessing < 1 ) )
-	{
-		// Make sure that the activity in command is erased because player cheated or dropped too many packets
-		double dblWarningFrequencyThrottle = sv_maxusrcmdprocessticks_warning.GetFloat();
-		if ( dblWarningFrequencyThrottle >= 0 )
-		{
-			static double s_dblLastWarningTime = 0;
-			double dblTimeNow = Plat_FloatTime();
-			if ( !s_dblLastWarningTime || ( dblTimeNow - s_dblLastWarningTime >= dblWarningFrequencyThrottle ) )
-			{
-				s_dblLastWarningTime = dblTimeNow;
-				Warning( "sv_maxusrcmdprocessticks_warning at server tick %u: Ignored client %s usrcmd (more commands than available movement ticks)!\n", gpGlobals->tickcount, player->GetPlayerName() );
-			}
-		}
-		return; // Don't process this command
-	}
-
 	const float playerCurTime = player->m_nTickBase * TICK_INTERVAL;
 	const float playerFrameTime = player->m_bGamePaused ? 0 : TICK_INTERVAL;
+
+	if ( playerFrameTime > 0 && player->ShouldLimitUserCmdProcessing() )
+	{
+		const int nTicksAllowedForProcessing = player->ConsumeMovementTicksForUserCmdProcessing( 1 );
+		if ( !player->IsBot() && !player->IsHLTV() && ( nTicksAllowedForProcessing < 1 ) )
+		{
+			// Make sure that the activity in command is erased because player cheated or dropped too many packets
+			double dblWarningFrequencyThrottle = sv_maxusrcmdprocessticks_warning.GetFloat();
+			if ( dblWarningFrequencyThrottle >= 0 )
+			{
+				static double s_dblLastWarningTime = 0;
+				double dblTimeNow = Plat_FloatTime();
+				if ( !s_dblLastWarningTime || ( dblTimeNow - s_dblLastWarningTime >= dblWarningFrequencyThrottle ) )
+				{
+					s_dblLastWarningTime = dblTimeNow;
+					Warning( "sv_maxusrcmdprocessticks_warning at server tick %u: Ignored client %s usrcmd (more commands than available movement ticks)!\n", gpGlobals->tickcount, player->GetPlayerName() );
+				}
+			}
+			return; // Don't process this command
+		}
+	}
 
 	StartCommand( player, ucmd );
 

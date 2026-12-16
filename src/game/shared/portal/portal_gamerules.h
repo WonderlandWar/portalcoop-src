@@ -153,6 +153,8 @@ private:
 	virtual CBaseEntity *GetPlayerSpawnSpot( CBasePlayer *pPlayer );// Place this player on their spawnspot and face them the proper direction.
 	virtual bool			IsSpawnPointValid( CBaseEntity *pSpot, CBasePlayer *pPlayer );
 	
+	virtual void DeathNotice( CBasePlayer *pVictim, const CTakeDamageInfo &info );
+	
 	virtual bool IsConnectedUserInfoChangeAllowed( CBasePlayer *pPlayer ) { return true; }
 
 // Weapon spawn/respawn control

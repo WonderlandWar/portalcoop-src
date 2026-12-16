@@ -26,6 +26,7 @@ $Project "fgdlib"
 $Project "game_shader_generic_example"
 {
 	"materialsystem\stdshaders\game_shader_generic_example_hl2mp.vpc" [$HL2MP]
+	"materialsystem\stdshaders\game_shader_generic_example_tf.vpc" [$TF]
 }
 
 // Use this project if you want to override all std shaders with your own.
@@ -33,6 +34,7 @@ $Project "game_shader_generic_example"
 $Project "game_shader_generic_std"
 {
 	"materialsystem\stdshaders\game_shader_generic_std_hl2mp.vpc" [$HL2MP]
+	"materialsystem\stdshaders\game_shader_generic_std_tf.vpc" [$TF]
 }
 
 $Project "glview"
@@ -53,6 +55,7 @@ $Project "server"
 $Project "launcher_main"
 {
 	"launcher_main\launcher_main_mod_hl2mp.vpc" [$HL2MP]
+	"launcher_main\launcher_main_mod_tf.vpc" [$TF]
 }
 
 $Project "mathlib"
@@ -63,6 +66,21 @@ $Project "mathlib"
 $Project "matsys_controls"
 {
 	"vgui2\matsys_controls\matsys_controls.vpc"
+}
+
+$Project "meshoptimizer"
+{
+	"thirdparty\meshoptimizer\meshoptimizer.vpc"
+}
+
+$Project "protobuf"
+{
+	"thirdparty\protobuf-2.6.1\protobuf.vpc"
+}
+
+$Project "protoc"
+{
+	"thirdparty\protobuf-2.6.1\protoc.vpc"
 }
 
 $Project "motionmapper"
