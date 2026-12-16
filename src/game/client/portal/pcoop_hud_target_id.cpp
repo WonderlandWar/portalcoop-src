@@ -24,7 +24,7 @@
 #define PLAYER_HINT_DISTANCE_SQ	(PLAYER_HINT_DISTANCE*PLAYER_HINT_DISTANCE)
 
 ConVar hud_centerid( "hud_centerid", "1" );
-ConVar hud_showtargetid( "hud_showtargetid", "0", FCVAR_ARCHIVE );
+ConVar hud_showtargetid( "hud_showtargetid", "1", FCVAR_ARCHIVE );
 ConVar hud_showportals( "hud_showportals", "0", FCVAR_ARCHIVE );
 ConVar hud_showplayernames( "hud_showplayernames", "0", FCVAR_ARCHIVE );
 
