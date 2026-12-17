@@ -469,6 +469,10 @@ private:
 	// Intended for use in the middle of another ViewDrawScene call, this allows stencils to be drawn after opaques but before translucents are drawn in the main view.
 	void			ViewDrawScene_PortalStencil( const CViewSetup &view, ViewCustomVisibility_t *pCustomVisibility );
 	void			Draw3dSkyboxworld_Portal( const CViewSetup &view, int &nClearFlags, bool &bDrew3dSkybox, SkyboxVisibility_t &nSkyboxVisible, ITexture *pRenderTarget = NULL );
+
+	// portalcoop
+	void			AddRemoteViewScenesToView( const CViewSetup &viewRender );
+	void			AddRemoteView( const CViewSetup &viewRender, int iRemoteViewIndex );
 #endif // PORTAL
 
 	bool			UpdateRefractIfNeededByList( CUtlVector< IClientRenderable * > &list );
@@ -573,6 +577,225 @@ public:
 private: 
 	VisibleFogVolumeInfo_t m_fogInfo;
 
+};
+
+//-----------------------------------------------------------------------------
+// Standard 3d skybox view
+//-----------------------------------------------------------------------------
+class CSkyboxView : public CRendering3dView
+{
+	DECLARE_CLASS( CSkyboxView, CRendering3dView );
+public:
+	CSkyboxView(CViewRender *pMainView) : 
+		CRendering3dView( pMainView ),
+		m_pSky3dParams( NULL )
+	  {
+	  }
+
+	bool			Setup( const CViewSetup &view, int *pClearFlags, SkyboxVisibility_t *pSkyboxVisible );
+	void			Draw();
+
+protected:
+
+#ifdef PORTAL
+	virtual bool ShouldDrawPortals() { return false; }
+#endif
+
+	virtual SkyboxVisibility_t	ComputeSkyboxVisibility();
+
+	bool			GetSkyboxFogEnable();
+
+	void			Enable3dSkyboxFog( void );
+	void			DrawInternal( view_id_t iSkyBoxViewID, bool bInvokePreAndPostRender, ITexture *pRenderTarget, ITexture *pDepthTarget );
+
+	sky3dparams_t *	PreRender3dSkyboxWorld( SkyboxVisibility_t nSkyboxVisible );
+
+	sky3dparams_t *m_pSky3dParams;
+};
+
+
+//-----------------------------------------------------------------------------
+// Scenes containing reflective glass
+//-----------------------------------------------------------------------------
+class CReflectiveGlassView : public CSimpleWorldView
+{
+	DECLARE_CLASS( CReflectiveGlassView, CSimpleWorldView );
+public:
+	CReflectiveGlassView( CViewRender *pMainView ) : BaseClass( pMainView )
+	{
+	}
+
+	virtual bool AdjustView( float flWaterHeight );
+	virtual void PushView( float waterHeight );
+	virtual void PopView( );
+	void Setup( const CViewSetup &view, int nClearFlags, bool bDrawSkybox, const VisibleFogVolumeInfo_t &fogInfo, const WaterRenderInfo_t &waterInfo, const cplane_t &reflectionPlane );
+	void Draw();
+
+	cplane_t m_ReflectionPlane;
+};
+
+class CRefractiveGlassView : public CSimpleWorldView
+{
+	DECLARE_CLASS( CRefractiveGlassView, CSimpleWorldView );
+public:
+	CRefractiveGlassView( CViewRender *pMainView ) : BaseClass( pMainView )
+	{
+	}
+
+	virtual bool AdjustView( float flWaterHeight );
+	virtual void PushView( float waterHeight );
+	virtual void PopView( );
+	void Setup( const CViewSetup &view, int nClearFlags, bool bDrawSkybox, const VisibleFogVolumeInfo_t &fogInfo, const WaterRenderInfo_t &waterInfo, const cplane_t &reflectionPlane );
+	void Draw();
+
+	cplane_t m_ReflectionPlane;
+};
+
+
+//-----------------------------------------------------------------------------
+// Base class for scenes with water
+//-----------------------------------------------------------------------------
+class CBaseWaterView : public CBaseWorldView
+{
+	DECLARE_CLASS( CBaseWaterView, CBaseWorldView );
+public:
+	CBaseWaterView(CViewRender *pMainView) : 
+		CBaseWorldView( pMainView ),
+		m_SoftwareIntersectionView( pMainView )
+	{}
+
+	//	void Setup( const CViewSetup &, const WaterRenderInfo_t& info );
+
+protected:
+	void			CalcWaterEyeAdjustments( const VisibleFogVolumeInfo_t &fogInfo, float &newWaterHeight, float &waterZAdjust, bool bSoftwareUserClipPlane );
+
+	class CSoftwareIntersectionView : public CBaseWorldView
+	{
+		DECLARE_CLASS( CSoftwareIntersectionView, CBaseWorldView );
+	public:
+		CSoftwareIntersectionView(CViewRender *pMainView) : CBaseWorldView( pMainView ) {}
+
+		void Setup( bool bAboveWater );
+		void Draw();
+
+	private: 
+		CBaseWaterView *GetOuter() { return GET_OUTER( CBaseWaterView, m_SoftwareIntersectionView ); }
+	};
+
+	friend class CSoftwareIntersectionView;
+
+	CSoftwareIntersectionView m_SoftwareIntersectionView;
+
+	WaterRenderInfo_t m_waterInfo;
+	float m_waterHeight;
+	float m_waterZAdjust;
+	bool m_bSoftwareUserClipPlane;
+	VisibleFogVolumeInfo_t m_fogInfo;
+};
+
+
+//-----------------------------------------------------------------------------
+// Scenes above water
+//-----------------------------------------------------------------------------
+class CAboveWaterView : public CBaseWaterView
+{
+	DECLARE_CLASS( CAboveWaterView, CBaseWaterView );
+public:
+	CAboveWaterView(CViewRender *pMainView) : 
+		CBaseWaterView( pMainView ),
+		m_ReflectionView( pMainView ),
+		m_RefractionView( pMainView ),
+		m_IntersectionView( pMainView )
+	{}
+
+	void Setup(  const CViewSetup &view, bool bDrawSkybox, const VisibleFogVolumeInfo_t &fogInfo, const WaterRenderInfo_t& waterInfo );
+	void			Draw();
+
+	class CReflectionView : public CBaseWorldView
+	{
+		DECLARE_CLASS( CReflectionView, CBaseWorldView );
+	public:
+		CReflectionView(CViewRender *pMainView) : CBaseWorldView( pMainView ) {}
+
+		void Setup( bool bReflectEntities );
+		void Draw();
+
+	private:
+		CAboveWaterView *GetOuter() { return GET_OUTER( CAboveWaterView, m_ReflectionView ); }
+	};
+
+	class CRefractionView : public CBaseWorldView
+	{
+		DECLARE_CLASS( CRefractionView, CBaseWorldView );
+	public:
+		CRefractionView(CViewRender *pMainView) : CBaseWorldView( pMainView ) {}
+
+		void Setup();
+		void Draw();
+
+	private:
+		CAboveWaterView *GetOuter() { return GET_OUTER( CAboveWaterView, m_RefractionView ); }
+	};
+
+	class CIntersectionView : public CBaseWorldView
+	{
+		DECLARE_CLASS( CIntersectionView, CBaseWorldView );
+	public:
+		CIntersectionView(CViewRender *pMainView) : CBaseWorldView( pMainView ) {}
+
+		void Setup();
+		void Draw();
+
+	private:
+		CAboveWaterView *GetOuter() { return GET_OUTER( CAboveWaterView, m_IntersectionView ); }
+	};
+
+
+	friend class CRefractionView;
+	friend class CReflectionView;
+	friend class CIntersectionView;
+
+	bool m_bViewIntersectsWater;
+
+	CReflectionView m_ReflectionView;
+	CRefractionView m_RefractionView;
+	CIntersectionView m_IntersectionView;
+};
+
+
+//-----------------------------------------------------------------------------
+// Scenes below water
+//-----------------------------------------------------------------------------
+class CUnderWaterView : public CBaseWaterView
+{
+	DECLARE_CLASS( CUnderWaterView, CBaseWaterView );
+public:
+	CUnderWaterView(CViewRender *pMainView) : 
+		CBaseWaterView( pMainView ),
+		m_RefractionView( pMainView )
+	{}
+
+	void			Setup( const CViewSetup &view, bool bDrawSkybox, const VisibleFogVolumeInfo_t &fogInfo, const WaterRenderInfo_t& info );
+	void			Draw();
+
+	class CRefractionView : public CBaseWorldView
+	{
+		DECLARE_CLASS( CRefractionView, CBaseWorldView );
+	public:
+		CRefractionView(CViewRender *pMainView) : CBaseWorldView( pMainView ) {}
+
+		void Setup();
+		void Draw();
+
+	private:
+		CUnderWaterView *GetOuter() { return GET_OUTER( CUnderWaterView, m_RefractionView ); }
+	};
+
+	friend class CRefractionView;
+
+	bool m_bDrawSkybox; // @MULTICORE (toml 8/17/2006): remove after setup hoisted
+
+	CRefractionView m_RefractionView;
 };
 
 #endif // VIEWRENDER_H

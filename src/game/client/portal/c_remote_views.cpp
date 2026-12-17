@@ -9,6 +9,13 @@
 #include "portal_util_shared.h"
 #include "viewrender.h"
 #include "view_shared.h"
+#include "view_scene.h"
+#include "view.h"
+#include "viewdebug.h"
+#include "c_func_reflective_glass.h"
+#include "glow_overlay.h"
+#include "c_effects.h"
+#include "portal_render_targets.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -159,37 +166,39 @@ void DrawRemoteViewBackground( void )
 	}
 }
 
-class CRemoteView : public CSimpleWorldView
+extern void SetupCurrentView( const Vector &vecOrigin, const QAngle &angles, view_id_t viewID );
+
+void CViewRender::AddRemoteViewScenesToView( const CViewSetup &viewRender )
 {
-	DECLARE_CLASS( CRemoteView, CSimpleWorldView );
-public:
-	CRemoteView(CViewRender *pMainView ) : 
-		CSimpleWorldView( pMainView )
+	if ( !ShouldUseRemoteViews() )
+		return;
+
+	for ( int i = 0; i < GetNumRemoteViews(); ++i )
 	{
-		m_pRemotePlayer = NULL;
+		if ( !ShouldUseRemoteView( i ) )
+			continue;
+
+		AddRemoteView( viewRender, i );
 	}
+}
 
-	void			Setup( const CViewSetup &setup, int iRemoteViewIndex, ViewCustomVisibility_t *pCustomVisibility );
-	void			Draw();
-
-	void			FireGameEvent( IGameEvent *event );
-
-private:
-
-	//int m_iRemoteViewIndex;
-	C_BasePlayer *m_pRemotePlayer;
-};
-
-void CRemoteView::Setup( const CViewSetup &setup, int iRemoteViewIndex, ViewCustomVisibility_t *pCustomVisibility )
+void CViewRender::AddRemoteView( const CViewSetup &viewRenderIn, int iRemoteViewIndex )
 {
-	//m_iRemoteViewIndex = iRemoteViewIndex;
+	ViewCustomVisibility_t customVisibility;
 
-	m_pRemotePlayer = UTIL_PlayerByIndex( PlayerIndexFromRemoteView( iRemoteViewIndex ) );
+	//CViewSetup backupSetup = *pView->GetViewSetup();
 
-	Vector playerOrigin = m_pRemotePlayer->EyePosition();
-	QAngle playerAngles = m_pRemotePlayer->EyeAngles();
+	///CRemoteView *pRemoteView = new CRemoteView( this );
+	//pRemoteView->Setup( viewRender, iRemoteViewIndex, &customVisibility );
 
-	VisibleFogVolumeInfo_t fogInfo;
+	CViewSetup viewRender( viewRenderIn );
+	
+	CBasePlayer *pRemotePlayer = UTIL_PlayerByIndex( PlayerIndexFromRemoteView( iRemoteViewIndex ) );
+
+	Vector playerOrigin = pRemotePlayer->EyePosition();
+	QAngle playerAngles = pRemotePlayer->EyeAngles();
+
+	/*VisibleFogVolumeInfo_t fogInfo;
 	if( g_pPortalRender->GetViewRecursionLevel() == 0 )
 	{
 		render->GetVisibleFogVolume( playerOrigin, &fogInfo );
@@ -200,81 +209,182 @@ void CRemoteView::Setup( const CViewSetup &setup, int iRemoteViewIndex, ViewCust
 	}
 	
 	WaterRenderInfo_t waterInfo;
-	CViewRender::GetMainView()->DetermineWaterRenderInfo( fogInfo, waterInfo );
+	DetermineWaterRenderInfo( fogInfo, waterInfo );*/
 
 	VisOverrideData_t data;
 	data.m_vecVisOrigin = playerOrigin;
-	pCustomVisibility->ForceVisOverride( data );
-	pCustomVisibility->AddVisOrigin( playerOrigin );
-
-	BaseClass::Setup( setup, 0, false, fogInfo, waterInfo, pCustomVisibility );
-
-	// Must come AFTER the setup
-
-	origin = playerOrigin;
-	angles = playerAngles;
-
-	GetRemoteViewRenderBounds( iRemoteViewIndex, x, y, width, height );
-
-	m_nUnscaledWidth = width;
-	m_nUnscaledHeight = height;
-	m_nUnscaledX = x;
-	m_nUnscaledY = y;
-}
-
-extern void SetupCurrentView( const Vector &vecOrigin, const QAngle &angles, view_id_t viewID );
-
-void CRemoteView::Draw()
-{
-	SetRenderingInRemoteView ( true );
-	SetRemotePlayer( m_pRemotePlayer );
+	customVisibility.ForceVisOverride( data );
+	customVisibility.AddVisOrigin( playerOrigin );
 	
-	CMatRenderContextPtr pRenderContext( materials );
+	viewRender.origin = playerOrigin;
+	viewRender.angles = playerAngles;
 
-	// Clear the depth buffer, otherwise the main view will draw over the remote view
-	pRenderContext->ClearBuffers( false, true );
-	
+	GetRemoteViewRenderBounds( iRemoteViewIndex, viewRender.x, viewRender.y, viewRender.width, viewRender.height );
+
+	//viewRender.m_nUnscaledWidth = viewRenderIn.width;
+	//viewRender.m_nUnscaledHeight = viewRender.height;
+	//viewRender.m_nUnscaledX = viewRender.x;
+	//viewRender.m_nUnscaledY = viewRender.y;
+#if 0
 	unsigned int visFlags = 0;
-	render->ViewSetupVisEx( false, 1, &origin, visFlags );
+	SetupVis( viewRender, visFlags, &customVisibility );
 
-	render->Push3DView( (*this), 0, NULL, GetFrustum() );
-
-	view_id_t oldViewId = CurrentViewID();
-	SetupCurrentView( origin, angles, VIEW_REMOTE );
-
-	BaseClass::Draw();
+	int nClearFlags = VIEW_CLEAR_DEPTH;
+		
+	CSimpleWorldView *pClientView = new CSimpleWorldView( this );
+	pClientView->Setup( viewRender, nClearFlags, false, fogInfo, waterInfo, &customVisibility );
 	
-	SetupCurrentView( origin, angles, oldViewId );
+	CViewSetup *pViewClientSetup = (CViewSetup *)pClientView;
 
+	CopyViewFrom( viewRender );
+	
+	SetRenderingInRemoteView ( true );
+	SetRemotePlayer( pRemotePlayer );
+
+	render->Push3DView( *pViewClientSetup, VIEW_CLEAR_DEPTH, NULL, GetFrustum() );
+
+	SetupCurrentView( playerOrigin, playerAngles, VIEW_REMOTE );
+	
+	// Draw!
+	AddViewToScene( pClientView );
+	
 	render->PopView( GetFrustum() );
 	
 	SetRenderingInRemoteView( false );
 	SetRemotePlayer( NULL );
-}
 
-void AddRemoteViewScenesToView( CViewRender *pView, const CViewSetup &viewRender )
-{
-	if ( !ShouldUseRemoteViews() )
-		return;
+	SafeRelease( pClientView );
+#else
+	SetRenderingInRemoteView ( true );
+	SetRemotePlayer( pRemotePlayer );
 
-	for ( int i = 0; i < GetNumRemoteViews(); ++i )
+	CMatRenderContextPtr pRenderContext( materials );
+	// Clear the depth buffer, otherwise the main view will draw over the remote view
+	//pRenderContext->ClearBuffers( false, true );
+
+	//CopyViewFrom( viewRender );
+	
+	// Record old view stats
+	Vector vecOldOrigin = CurrentViewOrigin();
+	QAngle vecOldAngles = CurrentViewAngles();
+
+	int iCurrentViewID = CurrentViewID();
+	
+	bool bDrew3dSkybox = false;
+	SkyboxVisibility_t nSkyboxVisible = SKYBOX_NOT_VISIBLE;
+	int nClearFlags = 0;
+
+	//UpdateRefractTexture( viewRender.x, viewRender.y, viewRender.width, viewRender.height, true );
+
+	render->Push3DView( viewRender, VIEW_CLEAR_DEPTH, NULL, GetFrustum() );
+	
+	// if the 3d skybox world is drawn, then don't draw the normal skybox
+	CSkyboxView *pSkyView = new CSkyboxView( this );
+	if ( ( bDrew3dSkybox = pSkyView->Setup( viewRender, &nClearFlags, &nSkyboxVisible ) ) != false )
 	{
-		if ( !ShouldUseRemoteView( i ) )
-			continue;
-
-		ViewCustomVisibility_t customVisibility;
-
-		//CViewSetup backupSetup = *pView->GetViewSetup();
-
-		CRemoteView *pRemoteView = new CRemoteView( pView );
-		pRemoteView->Setup( viewRender, i, &customVisibility );
-		pView->CopyViewFrom( *((CViewSetup*)pRemoteView) );
-
-		pView->AddViewToScene( pRemoteView );
-		
-		//pView->CopyViewFrom( backupSetup );
-		SafeRelease( pRemoteView );
+		AddViewToScene( pSkyView );
 	}
+	SafeRelease( pSkyView );
+
+	// Force it to clear the framebuffer if they're in solid space.
+	if ( ( nClearFlags & VIEW_CLEAR_COLOR ) == 0 )
+	{
+		if ( enginetrace->GetPointContents( viewRender.origin ) == CONTENTS_SOLID )
+		{
+			nClearFlags |= VIEW_CLEAR_COLOR;
+		}
+	}
+
+	extern ConVar r_skybox;
+	bool drawSkybox = r_skybox.GetBool();
+	if ( bDrew3dSkybox || ( nSkyboxVisible == SKYBOX_NOT_VISIBLE ) )
+	{
+		drawSkybox = false;
+	}
+
+	//generate unique view ID's for each stencil view
+	SetupCurrentView( viewRender.origin, viewRender.angles, VIEW_REMOTE );
+	
+	// update vis data
+	unsigned int visFlags;
+	SetupVis( viewRender, visFlags, &customVisibility );
+
+	VisibleFogVolumeInfo_t fogInfo;
+	if( g_pPortalRender->GetViewRecursionLevel() == 0 )
+	{
+		render->GetVisibleFogVolume( viewRender.origin, &fogInfo );
+	}
+	else
+	{
+		render->GetVisibleFogVolume( g_pPortalRender->GetExitPortalFogOrigin(), &fogInfo );
+	}
+
+	WaterRenderInfo_t waterInfo;
+	DetermineWaterRenderInfo( fogInfo, waterInfo );
+
+	if ( waterInfo.m_bCheapWater )
+	{		     
+		cplane_t glassReflectionPlane;
+		if ( IsReflectiveGlassInView( viewRender, glassReflectionPlane ) )
+		{								    
+			CRefPtr<CReflectiveGlassView> pGlassReflectionView = new CReflectiveGlassView( this );
+			pGlassReflectionView->Setup( viewRender, VIEW_CLEAR_DEPTH, drawSkybox, fogInfo, waterInfo, glassReflectionPlane );
+			AddViewToScene( pGlassReflectionView );
+
+			CRefPtr<CRefractiveGlassView> pGlassRefractionView = new CRefractiveGlassView( this );
+			pGlassRefractionView->Setup( viewRender, VIEW_CLEAR_DEPTH, drawSkybox, fogInfo, waterInfo, glassReflectionPlane );
+			AddViewToScene( pGlassRefractionView );
+		}
+
+		CSimpleWorldView *pClientView = new CSimpleWorldView( this );
+		pClientView->Setup( viewRender, VIEW_CLEAR_DEPTH, drawSkybox, fogInfo, waterInfo, &customVisibility );
+		AddViewToScene( pClientView );
+		SafeRelease( pClientView );
+	}
+	else
+	{
+		// We can see water of some sort
+		if ( !fogInfo.m_bEyeInFogVolume )
+		{
+			CRefPtr<CAboveWaterView> pAboveWaterView = new CAboveWaterView( this );
+			pAboveWaterView->Setup( viewRender, drawSkybox, fogInfo, waterInfo );
+			AddViewToScene( pAboveWaterView );
+		}
+		else
+		{
+			CRefPtr<CUnderWaterView> pUnderWaterView = new CUnderWaterView( this );
+			pUnderWaterView->Setup( viewRender, drawSkybox, fogInfo, waterInfo );
+			AddViewToScene( pUnderWaterView );
+		}
+	}
+
+	// Disable fog for the rest of the stuff
+	DisableFog();
+
+	CGlowOverlay::DrawOverlays( viewRender.m_bCacheFullSceneState );
+
+	// Draw rain..
+	DrawPrecipitation();
+
+	//prerender version only
+	// issue the pixel visibility tests
+	PixelVisibility_EndCurrentView();
+
+	// Make sure sound doesn't stutter
+	engine->Sound_ExtraUpdate();
+
+	// Debugging info goes over the top
+	CDebugViewRender::Draw3DDebuggingInfo( viewRender );
+	
+	render->PopView( GetFrustum() );
+
+	// Return to the previous view
+	SetupCurrentView( vecOldOrigin, vecOldAngles, (view_id_t)iCurrentViewID );
+	//g_CurrentViewID = iCurrentViewID; //just in case the cast to view_id_t screwed up the id #
+	
+	SetRenderingInRemoteView( false );
+	SetRemotePlayer( NULL );
+#endif
 }
 
 static void InRemoteView_f()

@@ -1,8 +1,6 @@
 #ifndef _REMOTE_VIEWS_H_
 #define _REMOTE_VIEWS_H_
 
-#define MAX_REMOTE_VIEWS 2
-
 class CViewRender;
 
 extern int GetNumRemoteViews( void );

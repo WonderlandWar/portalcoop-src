@@ -1,9 +1,13 @@
 #include "cbase.h"
+#include "remote_views_shared.h"
 #include "portal_shareddefs.h"
 #include "portal_gamerules.h"
 #ifdef CLIENT_DLL
 #include "c_playerresource.h"
 #endif
+
+// memdbgon must be the last include file in a .cpp file!!!
+#include "tier0/memdbgon.h"
 
 extern ConVar pcoop_require_all_players;
 
@@ -27,9 +31,7 @@ bool ShouldUseRemoteViews( void )
 	//if ( gpGlobals->maxClients == 1 ) // No singleplayer support
 	//	return false;
 
-	const int max_supported_remote_view_players = 4; // 'this number' - 1 = 'the number of remote views supported'
-	
-	if ( GetNumRemoteViewPlayers() > max_supported_remote_view_players )
+	if ( GetNumRemoteViewPlayers() > MAX_REMOTE_VIEW_PLAYERS )
 		return false;
 
 	return true;

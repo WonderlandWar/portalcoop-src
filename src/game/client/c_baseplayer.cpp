@@ -1905,7 +1905,7 @@ C_BasePlayer *C_BasePlayer::GetLocalPlayer( void )
 C_BasePlayer *C_BasePlayer::GetViewingPlayer( void )
 {
 #ifdef PORTAL
-	C_BasePlayer* pRemotePlayer = GetRemotePlayer();
+	C_BasePlayer *pRemotePlayer = GetRemotePlayer();
 	if ( pRemotePlayer )
 	{
 		return pRemotePlayer;
