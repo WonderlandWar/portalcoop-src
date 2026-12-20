@@ -121,6 +121,8 @@ public:
 	virtual void PreThink( void );
 	virtual void PlayerDeathThink( void );
 	
+	virtual void CreateCorpse( void ) { }
+	
 	CNetworkVar (bool, m_bHasSprintDevice);
 	CNetworkVar (bool, m_bSprintEnabled);
 	
