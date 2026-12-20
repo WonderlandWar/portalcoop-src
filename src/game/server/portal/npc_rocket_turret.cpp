@@ -931,9 +931,14 @@ void CNPC_RocketTurret::UpdateMuzzleMatrix()
 void CNPC_RocketTurret::OpeningThink()
 {
 	StudioFrameAdvance();
+	
+	Vector right, up;
+	GetVectors( NULL, &right, &up );
+	QAngle angRight;
+	VectorAngles( -right, up, angRight );
 
 	// Require these poses for this animation
-	QAngle vecNeutralAngles = GetAbsAngles() + QAngle( 0, 90, 0 );
+	QAngle vecNeutralAngles = angRight;
 	m_vecGoalAngles = m_vecCurrentAngles = vecNeutralAngles;
 	SyncPoseToAimAngles();
 
@@ -956,9 +961,14 @@ void CNPC_RocketTurret::OpeningThink()
 void CNPC_RocketTurret::ClosingThink()
 {
 	LaserOff();
+	
+	Vector right, up;
+	GetVectors( NULL, &right, &up );
+	QAngle angRight;
+	VectorAngles( -right, up, angRight );
 
 	// Require these poses for this animation
-	QAngle vecNeutralAngles = GetAbsAngles() + QAngle(0, 90, 0);
+	QAngle vecNeutralAngles = angRight;
 	m_vecGoalAngles = vecNeutralAngles;
 
 	// Once we're within 10 degrees of the neutral pose, start close animation.
