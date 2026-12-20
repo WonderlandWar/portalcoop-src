@@ -437,7 +437,7 @@ void CNPC_RocketTurret::Spawn( void )
 //ConVar rocket_turret_right_offset( "rocket_turret_right_offset", "12", FCVAR_CHEAT );
 //ConVar rocket_turret_box_time( "rocket_turret_box_time", "0", FCVAR_CHEAT );
 
-ConVar rocket_turret_use_new_muzzle_pos( "rocket_turret_use_new_muzzle_pos", "1", FCVAR_CHEAT );
+ConVar rocket_turret_use_new_muzzle_pos( "rocket_turret_use_new_muzzle_pos", "0", FCVAR_CHEAT );
 
 Vector CNPC_RocketTurret::GetMuzzlePos()
 {
@@ -1248,7 +1248,7 @@ bool CNPC_RocketTurret::PreThink( void )
 	CheckPVSCondition();
 
 	// update follower bones
-	m_BoneFollowerManager.UpdateBoneFollowers(this);
+	//m_BoneFollowerManager.UpdateBoneFollowers(this);
 
 	//Do not interrupt current think function
 	return false;
