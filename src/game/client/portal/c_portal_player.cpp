@@ -2381,11 +2381,6 @@ void C_Portal_Player::OnDataChanged( DataUpdateType_t type )
 			g_pColorCorrectionMgr->SetColorCorrectionWeight( m_CCDeathHandle, 0.0f );
 		}
 #endif
-		// PCOOP: Disable interpolation for the local player for now, but a better solution should be found
-		if ( IsLocalPlayer() )
-		{
-			RemoveVar( &m_angEyeAngles );
-		}
 
 		SetNextClientThink( CLIENT_THINK_ALWAYS );
 	}
