@@ -604,10 +604,7 @@ void CNPC_RocketTurret::SearchThink()
 	if ( PreThink()/* || GetEnemy() == NULL */)
 		return;
 	
-	//if (GetEnemy() == NULL)
-	{
-		HackFindEnemy();
-	}
+	HackFindEnemy();
 
 	SetSequence ( LookupSequence( "idle" ) );
 
@@ -631,12 +628,6 @@ void CNPC_RocketTurret::SearchThink()
 			{
 				m_flTotalDivergenceX += flOffsetX;
 				m_vecGoalAngles.x += flOffsetX;
-				
-				if (!GetEnemy())
-				{
-					m_vecGoalAngles.x = m_vecGoalAngles.x + flOffsetX;
-				}
-				
 			}
 
 			if ( fabs(m_flTotalDivergenceY) <= MAX_DIVERGENCE_Y ||
@@ -644,26 +635,7 @@ void CNPC_RocketTurret::SearchThink()
 			{
 				m_flTotalDivergenceY += flOffsetY;
 				m_vecGoalAngles.y += flOffsetY;
-				
-				if (!GetEnemy())
-				{
-					m_vecGoalAngles.y = m_vecGoalAngles.y + flOffsetY;
-
-					// Prevents the rocket turret from looking straight up or straight down
-					// FIXME: May not work well for rocket turrets at an angle!
-					if (m_vecGoalAngles.y > 60.0)
-					{
-						m_vecGoalAngles.y = 60.0;
-					}
-					else if (m_vecGoalAngles.y < -60.0)
-					{
-						m_vecGoalAngles.y = -60.0;
-					}
-
-				}
-				
 			}
-			
 
 			// Reset pause timer
 			m_flTimeSpentPaused = 0.0f;
