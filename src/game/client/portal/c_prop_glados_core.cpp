@@ -222,6 +222,8 @@ void C_PropGladosCore::OnDataChanged( DataUpdateType_t updateType )
 		}
 		m_bOldStartPanic = m_bStartPanic;
 	}
+
+	BaseClass::OnDataChanged( updateType );
 }
 
 void C_PropGladosCore::StartPanic( void )

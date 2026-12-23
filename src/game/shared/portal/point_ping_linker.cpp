@@ -37,9 +37,9 @@ CPointPingLinker::CPointPingLinker()
 }
 
 #ifdef GAME_DLL
-void CPointPingLinker::PingLinkedEntity( const char *pszName, Vector vColor )
+void CPointPingLinker::PingLinkedEntity( const char *pszName, const Vector &vColor )
 {
-	extern void PingBaseAnimating( CBaseAnimating *pAnimating, Vector vColor );
+	extern void PingBaseAnimating( CBaseAnimating *pAnimating, const Vector &vColor );
 	CBaseEntity *pEntity = NULL;
 	while ( ( pEntity = gEntList.FindEntityByName( pEntity, pszName ) ) != NULL )
 	{
@@ -52,14 +52,14 @@ void CPointPingLinker::PingLinkedEntity( const char *pszName, Vector vColor )
 }
 
 
-void CPointPingLinker::PingLinkedEntities( Vector vColor, CBaseEntity *pOwner )
+void CPointPingLinker::PingLinkedEntities( const Vector &vColor, CBaseEntity *pOwner )
 {
 	for ( int i = 0; i < PING_ENTITY_NAME_COUNT; ++i )
 	{
 		PingLinkedEntity( m_iszEntityName[i].ToCStr(), vColor);
 	}
 	
-	extern void ShowAnnotation( Vector location, int follow_entindex, int entindex, int forcedpingicon = -1 );
+	extern void ShowAnnotation( const Vector &location, int follow_entindex, int entindex, int forcedpingicon = -1 );
 	ShowAnnotation( GetAbsOrigin(), entindex(), pOwner->entindex(), m_iPingIcon );
 }
 

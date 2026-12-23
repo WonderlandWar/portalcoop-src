@@ -1172,7 +1172,7 @@ void CPortal_Player::ClearExpression(void)
 	m_flExpressionLoopTime = gpGlobals->curtime;
 }
 
-void ShowAnnotation( Vector location, int follow_entindex, int entindex, int forcedpingicon = -1 )
+void ShowAnnotation( const Vector &location, int follow_entindex, int entindex, int forcedpingicon = -1 )
 {
 	IGameEvent *pEvent = gameeventmanager->CreateEvent( "show_annotation" );
 	if ( pEvent )
@@ -1194,7 +1194,7 @@ void ShowAnnotation( Vector location, int follow_entindex, int entindex, int for
 	}
 }
 
-void PingBaseAnimating( CBaseAnimating *pAnimating, Vector vColor )
+void PingBaseAnimating( CBaseAnimating *pAnimating, const Vector &vColor )
 {
 	if (pAnimating->m_bGlowEnabled)
 	{
@@ -1206,7 +1206,7 @@ void PingBaseAnimating( CBaseAnimating *pAnimating, Vector vColor )
 	pAnimating->RemoveGlowTime(PINGTIME);
 }
 
-bool TestForPingLinkers( CBaseAnimating *pAnimating, Vector &vColor, CBaseEntity *pOwner )
+bool TestForPingLinkers( CBaseAnimating *pAnimating, const Vector &vColor, CBaseEntity *pOwner )
 {
 	bool bPingSingular = true;
 	//Find a ping linker to use
@@ -1374,7 +1374,7 @@ void CPortal_Player::PlayCoopPingEffect( void )
 	FirePlayerProxyOutput( "OnCoopPing", variant_t(), this, this );
 }
 
-bool CPortal_Player::PingChildrenOfEntity( CBaseEntity *pEntity, Vector vColor, bool &bShouldCreateCrosshair, bool bParent )
+bool CPortal_Player::PingChildrenOfEntity( CBaseEntity *pEntity, const Vector &vColor, bool &bShouldCreateCrosshair, bool bParent )
 {
 	if ( bParent && !CanParentBePinged( pEntity ) )
 		return false;

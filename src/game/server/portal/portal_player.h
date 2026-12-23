@@ -328,7 +328,7 @@ public:
 	
 	// Coop ping effect
 	void	PlayCoopPingEffect( void );
-	bool	PingChildrenOfEntity( CBaseEntity *pEntity, Vector vColor, bool &bShouldCreateCrosshair, bool bParent );
+	bool	PingChildrenOfEntity( CBaseEntity *pEntity, const Vector &vColor, bool &bShouldCreateCrosshair, bool bParent );
 
 	friend class CProp_Portal;
 	

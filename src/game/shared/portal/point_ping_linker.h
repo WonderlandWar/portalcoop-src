@@ -33,8 +33,8 @@ public:
 	DECLARE_DATADESC();
 	
 
-	void PingLinkedEntity( const char *pszName, Vector vColor );
-	void PingLinkedEntities( Vector vColor, CBaseEntity *pOwner );
+	void PingLinkedEntity( const char *pszName, const Vector &vColor );
+	void PingLinkedEntities( const Vector &vColor, CBaseEntity *pOwner );
 
 	bool HasThisEntity( CBaseEntity *pAnimating );
 
