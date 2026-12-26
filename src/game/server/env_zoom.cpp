@@ -75,6 +75,11 @@ float GetZoomOwnerDesiredFOV( CBaseEntity *pZoomOwner )
 void CEnvZoom::InputZoom( inputdata_t &inputdata )
 {
 	CBasePlayer *pPlayer = UTIL_GetLocalPlayer();
+	if ( !pPlayer )
+	{
+		pPlayer = ToBasePlayer( inputdata.pActivator );
+	}
+
 
 	if ( pPlayer )
 	{
@@ -106,6 +111,10 @@ void CEnvZoom::InputZoom( inputdata_t &inputdata )
 void CEnvZoom::InputUnZoom( inputdata_t &inputdata )
 {
 	CBasePlayer *pPlayer = UTIL_GetLocalPlayer();
+	if ( !pPlayer )
+	{
+		pPlayer = ToBasePlayer( inputdata.pActivator );
+	}
 
 	if ( pPlayer )
 	{
