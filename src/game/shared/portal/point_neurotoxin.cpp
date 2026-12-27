@@ -160,7 +160,7 @@ void CPointNeurotoxin::Resume()
 	
 	SetThink( &CPointNeurotoxin::DamagePlayersThink );
 	SetNextThink( gpGlobals->curtime + m_flPausedTimeLeft );
-	SetContextThink( &CPointNeurotoxin::TimerEndThink, gpGlobals->curtime + m_flNeurotoxinTime, s_pszTimerEndThinkContext );
+	SetContextThink( &CPointNeurotoxin::TimerEndThink, gpGlobals->curtime + m_flPausedTimeLeft, s_pszTimerEndThinkContext );
 
 	m_flPausedTimeLeft = 0;
 
