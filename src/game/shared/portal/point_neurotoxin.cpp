@@ -103,7 +103,7 @@ void CPointNeurotoxin::Start()
 
 void CPointNeurotoxin::Stop()
 {
-	if ( !InProgress() )
+	if ( !InProgress() && !IsDamaging() )
 		return;
 
 	if ( g_pActiveNeurotoxin == this )
