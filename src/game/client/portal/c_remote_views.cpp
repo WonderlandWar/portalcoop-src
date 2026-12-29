@@ -82,13 +82,14 @@ bool ShouldUseRemoteView( int iView )
 	return ShouldUseRemoteViewForPlayer( iPlayerIndex );
 }
 
+ConVar remote_view_scale( "remote_view_scale", "0.2" );
 ConVar remote_view_x("remote_view_x", "0.79" );
 ConVar remote_view_y("remote_view_y", "0.79" );
 
 void GetRemoteViewRenderBounds( int iView, int &x, int &y, int &width, int &height )
 {
-	width = ScreenWidth() * 0.2;
-	height = ScreenHeight() * 0.2;
+	width = ScreenWidth() * remote_view_scale.GetFloat();
+	height = ScreenHeight() * remote_view_scale.GetFloat();
 
 	x = ScreenWidth() * remote_view_x.GetFloat();
 	y = ScreenHeight() * remote_view_y.GetFloat();
@@ -262,7 +263,7 @@ void CViewRender::AddRemoteView( const CViewSetup &viewRenderIn, int iRemoteView
 	// Clear the depth buffer, otherwise the main view will draw over the remote view
 	//pRenderContext->ClearBuffers( false, true );
 
-	//CopyViewFrom( viewRender );
+	CopyViewFrom( viewRender );
 	
 	// Record old view stats
 	Vector vecOldOrigin = CurrentViewOrigin();
@@ -403,15 +404,19 @@ static ConCommand in_remote_view( "+remote_view", InRemoteView_f, "" );
 static ConCommand out_remote_view( "-remote_view", OutRemoteView_f, "" );
 
 
-class CGlobalRemoteView : public CGameEventListener
+class CGlobalRemoteView : public CAutoGameSystem, public CGameEventListener
 {
+	typedef CAutoGameSystem BaseClass;
 public:
-	CGlobalRemoteView();
+	CGlobalRemoteView( const char *name );
 
 	void FireGameEvent( IGameEvent *event );
+
+	void LevelInitPreEntity();
+	void LevelShutdownPostEntity();
 };
 
-CGlobalRemoteView::CGlobalRemoteView()
+CGlobalRemoteView::CGlobalRemoteView( const char *name ) : BaseClass( name )
 {
 	ListenForGameEvent( "player_client_client" );
 	ListenForGameEvent( "player_disconnect" );
@@ -429,4 +434,14 @@ void CGlobalRemoteView::FireGameEvent( IGameEvent *event )
 	}
 }
 
-CGlobalRemoteView g_GlobalRemoteView;
+void CGlobalRemoteView::LevelInitPreEntity()
+{
+	CalcNumRemoteViews();
+}
+
+void CGlobalRemoteView::LevelShutdownPostEntity()
+{
+	CalcNumRemoteViews();
+}
+
+CGlobalRemoteView g_GlobalRemoteView( "GlobalRemoteView" );
