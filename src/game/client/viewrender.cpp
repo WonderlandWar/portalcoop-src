@@ -5234,18 +5234,7 @@ void CBaseWorldView::DrawExecute( float waterHeight, view_id_t viewID, float wat
 	if ( engine->GetDXSupportLevel() >= 80 )
 	{
 		ITexture *pFrameBufferPowerOfTwo;
-#ifdef PORTAL
-		if ( !IsRenderingInRemoteView() )
-		{
-			pFrameBufferPowerOfTwo = GetPowerOfTwoFrameBufferTexture();
-		}
-		else
-		{
-			pFrameBufferPowerOfTwo = GetPowerOfTwoFrameBufferTexture();
-		}
-#else
 		pFrameBufferPowerOfTwo = GetPowerOfTwoFrameBufferTexture();
-#endif
 
 		pRenderContext->SetFrameBufferCopyTexture( pFrameBufferPowerOfTwo );
 	}
