@@ -1525,6 +1525,11 @@ static void fire_rocket_projectile_f( void )
 	pRocket->SetThink( NULL );
 	pRocket->SetMoveType( MOVETYPE_FLY );
 
+	bool bAllowed = CBaseEntity::IsPrecacheAllowed();
+	CBaseEntity::SetAllowPrecache( true );
+	CBaseEntity::PrecacheModel( ROCKET_TURRET_PROJECTILE_NAME );
+	CBaseEntity::SetAllowPrecache( bAllowed );
+
 	pRocket->SetModel( ROCKET_TURRET_PROJECTILE_NAME );
 	UTIL_SetSize( pRocket, vec3_origin, vec3_origin );
 
